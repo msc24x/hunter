@@ -41,6 +41,9 @@ export class CompetitionsListComponent implements OnInit {
     @Input()
     showLeaderboard: boolean = false;
 
+    @Input()
+    leaderboardHeading: string = 'Top 100';
+
     query = '';
     liveStatus = 'all';
     practice = '';

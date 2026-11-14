@@ -22,7 +22,7 @@
 </div>
 
 <div *ngIf="community" class="full-app-page">
-    <div class="community-details">
+    <div class="community-header">
         <div class="logo">
             <img
                 src="/api/media/{{ community.logo_file_path }}"
@@ -39,142 +39,138 @@
                 Hunter's Partner
             </div>
         </div>
-        <h2>{{ community.name }}</h2>
-        <!-- 
-        <p class="info-like">
-            Communities on Hunter is in active
-            <span class="beta-label">Beta</span>
-        </p> -->
-        <p>{{ community.description }}</p>
 
-        <p>
-            <a href="" (click)="openUrl(community.website_link)">{{
-                community.website_link
-            }}</a>
-        </p>
+        <div class="community-details">
+            <h2>{{ community.name }}</h2>
+            <!-- 
+            <p class="info-like">
+                Communities on Hunter is in active
+                <span class="beta-label">Beta</span>
+            </p> -->
+            <p>{{ community.description }}</p>
 
-        <h3>
-            <span
-                class="members-count"
-                [ngClass]="{
-                    'selectable':
-                        selectedCommunitiesTab !== 1 &&
-                        community.admin_user_id === user?.id,
-                }"
-                (click)="selectedCommunitiesTab = 1"
-            >
-                {{ community._count.members }} Member{{
-                    community._count.members !== 1 ? "s" : ""
+            <p>
+                <a href="" (click)="openUrl(community.website_link)">{{
+                    community.website_link
+                }}</a>
+            </p>
+
+            <h3>
+                <span
+                    class="members-count"
+                    [ngClass]="{
+                        'selectable':
+                            selectedCommunitiesTab !== 1 &&
+                            community.admin_user_id === user?.id,
+                    }"
+                    (click)="selectedCommunitiesTab = 1"
+                >
+                    {{ community._count.members }} Member{{
+                        community._count.members !== 1 ? "s" : ""
+                    }}
+                </span>
+                &nbsp; &bull; &nbsp;
+                {{ community._count.competitions }} Competition{{
+                    community._count.competitions !== 1 ? "s" : ""
                 }}
-            </span>
-            &nbsp; &bull; &nbsp;
-            {{ community._count.competitions }} Competition{{
-                community._count.competitions !== 1 ? "s" : ""
-            }}
-        </h3>
-        <p>
-            Created {{ community.created_at | timeAgo }}&nbsp; &bull; &nbsp;By
-            <user-display [userInfo]="community.admin_user"></user-display>
-        </p>
-
-        <div
-            class="button main disabled"
-            *ngIf="community.admin_user_id === user?.id"
-        >
-            You're the Admin
+            </h3>
+            <p>
+                Created {{ community.created_at | timeAgo }}&nbsp; &bull;
+                &nbsp;By
+                <user-display [userInfo]="community.admin_user"></user-display>
+            </p>
         </div>
 
-        <ng-template #communityButtons>
+        <div class="community-cta">
             <div
-                class="button main"
-                [ngClass]="{ disabled: loading }"
-                *ngIf="!isApprovedMember() && !requestSent()"
-                (click)="sendJoinRequest()"
+                class="button main disabled"
+                *ngIf="community.admin_user_id === user?.id"
             >
-                Join Community
+                You're the Admin
             </div>
-            <div
-                class="button main danger"
-                *ngIf="isApprovedMember()"
-                [ngClass]="{ disabled: loading }"
-                (click)="leaveCommunity()"
-            >
-                Leave Community
-            </div>
-            <div class="button main danger disabled" *ngIf="requestSent()">
-                Request Sent
-            </div>
-            <p class="info-like">
-                Joined members will be notified of the new competitions posted.
-            </p>
-        </ng-template>
 
-        <ng-outlet
-            [ngTemplateOutlet]="communityButtons"
-            *ngIf="isAuthenticated && community.admin_user_id !== user?.id"
-        ></ng-outlet>
-
-        <sign-in-prompt *ngIf="!isAuthenticated && !loading"></sign-in-prompt>
-
-        <manual-error
-            *ngIf="community.status !== 'APPROVED'"
-            message="This community is not active as of now."
-        ></manual-error>
-
-        <div
-            *ngIf="user?.id === community.admin_user_id"
-            class="membership-requests"
-        >
-            <hr class="sweet-hr up" />
-            <h2>
-                Membership Requests
-                <span *ngIf="pendingRequests.length"
-                    >({{ pendingRequests.length }})</span
+            <ng-template #communityButtons>
+                <div
+                    class="button main"
+                    [ngClass]="{ disabled: loading }"
+                    *ngIf="!isApprovedMember() && !requestSent()"
+                    (click)="sendJoinRequest()"
                 >
-            </h2>
+                    Join Community
+                </div>
+                <div
+                    class="button main danger"
+                    *ngIf="isApprovedMember()"
+                    [ngClass]="{ disabled: loading }"
+                    (click)="leaveCommunity()"
+                >
+                    Leave Community
+                </div>
+                <div class="button main danger disabled" *ngIf="requestSent()">
+                    Request Sent
+                </div>
+                <p class="info-like">
+                    Joined members will be notified of the new competitions
+                    posted.
+                </p>
+            </ng-template>
 
-            <div
-                *ngIf="pendingRequests.length && community.status == 'APPROVED'"
+            <ng-outlet
+                [ngTemplateOutlet]="communityButtons"
+                *ngIf="isAuthenticated && community.admin_user_id !== user?.id"
+            ></ng-outlet>
+        </div>
+    </div>
+
+    <sign-in-prompt *ngIf="!isAuthenticated && !loading"></sign-in-prompt>
+
+    <manual-error
+        *ngIf="community.status !== 'APPROVED'"
+        message="This community is not active as of now."
+    ></manual-error>
+
+    <div
+        *ngIf="user?.id === community.admin_user_id"
+        class="membership-requests"
+    >
+        <h2>
+            Membership Requests
+            <span *ngIf="pendingRequests.length"
+                >({{ pendingRequests.length }})</span
             >
-                <div class="request" *ngFor="let req of pendingRequests">
-                    <div class="user-info">
-                        <user-display [userInfo]="req.user"></user-display>
-                        Wants to join
+        </h2>
+
+        <div *ngIf="pendingRequests.length && community.status == 'APPROVED'">
+            <div class="request" *ngFor="let req of pendingRequests">
+                <div class="user-info">
+                    <user-display [userInfo]="req.user"></user-display>
+                    Wants to join
+                </div>
+                <p class="time">Received {{ req.created_at | timeAgo }}</p>
+                <div class="actions">
+                    <div
+                        class="button main accept"
+                        [ngClass]="{ disabled: loading }"
+                        (click)="updateMember([req], 'accept')"
+                    >
+                        Accept
                     </div>
-                    <p class="time">Received {{ req.created_at | timeAgo }}</p>
-                    <div class="actions">
-                        <div
-                            class="button main accept"
-                            [ngClass]="{ disabled: loading }"
-                            (click)="updateMember([req], 'accept')"
-                        >
-                            Accept
-                        </div>
-                        <div
-                            class="button main danger reject"
-                            (click)="updateMember([req], 'reject')"
-                            [ngClass]="{ disabled: loading }"
-                        >
-                            Reject
-                        </div>
+                    <div
+                        class="button main danger reject"
+                        (click)="updateMember([req], 'reject')"
+                        [ngClass]="{ disabled: loading }"
+                    >
+                        Reject
                     </div>
                 </div>
             </div>
-
-            <div
-                *ngIf="
-                    !(pendingRequests.length && community.status == 'APPROVED')
-                "
-            >
-                <p class="info-like">No pending member request.</p>
-            </div>
         </div>
 
-        <leaderboard
-            *ngIf="community.status === 'APPROVED'"
-            [communityId]="community.id"
-            heading="Community Top 100"
-        ></leaderboard>
+        <div
+            *ngIf="!(pendingRequests.length && community.status == 'APPROVED')"
+        >
+            <p class="info-like">No pending member request.</p>
+        </div>
     </div>
 
     <ng-template #communityContests>
@@ -182,6 +178,8 @@
             [community_id]="community.id"
             route="compete/p"
             heading="Community Contests"
+            [showLeaderboard]="community.status === 'APPROVED'"
+            leaderboardHeading="Community Top 100"
         ></competitions-list>
     </ng-template>
 

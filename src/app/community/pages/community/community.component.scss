@@ -4,29 +4,37 @@
 
 .full-app-page {
     margin: auto;
+    max-width: 1450px;
     display: flex;
-    gap: 5rem;
-
-    @media only screen and (max-width: 1080px) {
-        flex-wrap: wrap;
-        justify-content: center;
-
-        .community-details {
-            flex-basis: unset;
-        }
-    }
+    flex-direction: column;
+    gap: 2rem;
 }
 
-.community-details {
-    width: 100%;
-    max-width: 32rem;
-    flex-basis: 40%;
-    position: relative;
+.community-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
 
-    .members-count.selectable {
-        &:hover {
-            text-decoration: underline;
-            cursor: pointer;
+    .logo {
+        flex: 0 0 30%;
+        border-radius: var(--r-xl);
+        overflow: hidden;
+        position: relative;
+        @include sweetBorder;
+
+        /* Modern: keep a strict 16:9 ratio */
+        aspect-ratio: 16 / 9;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+
+            /* For the padding-top fallback we need absolute positioning */
+            position: absolute;
+            inset: 0;
         }
     }
 
@@ -53,35 +61,42 @@
         }
     }
 
-    a {
-        // color: var(--crimson);
-    }
+    @media only screen and (max-width: 1080px) {
+        flex-wrap: wrap;
 
-    .logo {
-        width: 100%;
-        max-width: 32rem;
-        max-height: 18rem;
-        border-radius: var(--r-xl);
-        overflow: hidden;
-        position: relative;
-        @include sweetBorder;
+        .logo {
+            flex-basis: 100%;
+            max-width: 32rem;
+            max-height: 18rem;
+        }
 
-        /* Modern: keep a strict 16:9 ratio */
-        aspect-ratio: 16 / 9;
-
-        img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-
-            /* For the padding-top fallback we need absolute positioning */
-            position: absolute;
-            inset: 0;
+        .community-cta {
+            flex-basis: 100%;
         }
     }
 }
+
+.community-details {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+
+    .members-count.selectable {
+        &:hover {
+            text-decoration: underline;
+            cursor: pointer;
+        }
+    }
+
+    a {
+        // color: var(--crimson);
+    }
+}
+
+.community-cta {
+    flex: 0 0 16rem;
+}
+
 .app-settings {
     @include blackBack;
 }
@@ -90,21 +105,29 @@
     width: 100%;
 }
 
-.community-details leaderboard {
-    display: block;
-    margin-top: 1.5rem;
-}
-
 .membership-requests {
     .request {
         @include blackBack;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
 
         .user-info {
             font-size: var(--fs-body-lg);
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .time {
+            color: var(--gray);
+            margin: 0;
         }
 
         .actions {
+            margin-left: auto;
             display: flex;
             flex-wrap: nowrap;
             justify-content: flex-end;

@@ -92,7 +92,11 @@
                 </div>
             </div>
 
-            <leaderboard *ngIf="showLeaderboard"></leaderboard>
+            <leaderboard
+                *ngIf="showLeaderboard"
+                [communityId]="community_id"
+                [heading]="leaderboardHeading"
+            ></leaderboard>
         </div>
 
         <ul id="competitions_ol">
