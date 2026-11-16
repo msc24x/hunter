@@ -37,8 +37,9 @@ router.delete('/competition/:id', authenticate, loginRequired, (req, res) => {
         });
 });
 
-// Delete the host's own attempts (results + draft files) for a contest.
-// Works in both normal and practice mode; only the host's rows are removed.
+// Delete the caller's own attempts (results + draft files) for a contest.
+// Allowed for the host in any mode, and for any participant on practice
+// contests. Only the caller's rows are removed.
 router.delete(
     '/competitions/:comp_id/my-attempts',
     authenticate,
@@ -50,14 +51,18 @@ router.delete(
         client.competitions
             .findUnique({
                 where: { id: comp_id },
-                select: { host_user_id: true, deleted_at: true },
+                select: {
+                    host_user_id: true,
+                    deleted_at: true,
+                    practice: true,
+                },
             })
             .then(async (comp) => {
                 if (!comp || comp.deleted_at) {
                     Util.sendResponse(res, resCode.notFound);
                     return;
                 }
-                if (comp.host_user_id !== user.id) {
+                if (comp.host_user_id !== user.id && !comp.practice) {
                     Util.sendResponse(res, resCode.forbidden);
                     return;
                 }

@@ -95,7 +95,14 @@
     [destructive]="true"
 >
     <p>
-        As the <b>host</b> of this contest, you can delete your own attempts.
+        <ng-container *ngIf="isHostUser"
+            >As the <b>host</b> of this contest, you can delete your own
+            attempts.</ng-container
+        >
+        <ng-container *ngIf="!isHostUser"
+            >On a <b>practice</b> contest, you can reset your own
+            attempts.</ng-container
+        >
         This permanently deletes <b>all of your submissions and scores</b> for
         this contest. Other participants' attempts are not affected. Your
         session stays active, so you can attempt the questions again.
@@ -797,7 +804,7 @@
                 <span *ngIf="isHostUser">&bull;</span>
                 <a
                     id="reset-attempts-btn"
-                    *ngIf="isHostUser"
+                    *ngIf="isHostUser || competition.practice"
                     (click)="resetAttemptsP = true"
                 >
                     <fa-icon [icon]="negativeIcon" size="sm"></fa-icon>
