@@ -44,6 +44,9 @@ function safeRouteToQuestion(
                                     },
                                 },
                             },
+                            // The host can always fetch their own contest's
+                            // questions (e.g. private contests).
+                            { host_user_id: res.locals.user.id },
                         ],
                         deleted_at: null,
                     },
@@ -75,7 +78,7 @@ function safeRouteToQuestion(
                     question_choices: true,
                 },
             })
-            .then((question) => {
+            .then(async (question) => {
                 if (!question) {
                     Util.sendResponse(res, resCode.notFound);
                     return;
@@ -101,12 +104,42 @@ function safeRouteToQuestion(
                     !question.competitions.practice &&
                     !question.competitions.competition_sessions.length
                 ) {
-                    Util.sendResponse(
-                        res,
-                        resCode.forbidden,
-                        'Onboarding have not been done for this competition',
-                    );
-                    return;
+                    // The host previewing their own contest may not have a
+                    // session yet; create one on first submission so judging
+                    // proceeds exactly like a participant who clicked Start.
+                    if (
+                        question.competitions.host_user_id ===
+                        res.locals.user.id
+                    ) {
+                        try {
+                            const session =
+                                await client.competition_session.create({
+                                    data: {
+                                        user_id: res.locals.user.id,
+                                        competition_id:
+                                            question.competitions.id,
+                                        created_at: new Date(),
+                                    },
+                                });
+                            question.competitions.competition_sessions.push(
+                                session,
+                            );
+                        } catch (err) {
+                            Util.sendResponse(
+                                res,
+                                resCode.serverError,
+                                String(err),
+                            );
+                            return;
+                        }
+                    } else {
+                        Util.sendResponse(
+                            res,
+                            resCode.forbidden,
+                            'Onboarding have not been done for this competition',
+                        );
+                        return;
+                    }
                 }
 
                 if (question.competitions.community?.id) {
@@ -125,7 +158,9 @@ function safeRouteToQuestion(
 
                     if (
                         community.status === 'APPROVED' &&
-                        question.competitions.community_only
+                        question.competitions.community_only &&
+                        question.competitions.host_user_id !==
+                            res.locals.user.id
                     ) {
                         if (!community.members.length) {
                             Util.sendResponse(
@@ -548,6 +583,7 @@ router.get('/submission/:lang', authenticate, loginRequired, (req, res) => {
                                 },
                             },
                         },
+                        { host_user_id: user.id },
                     ],
                 },
             },

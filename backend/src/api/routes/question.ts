@@ -843,8 +843,10 @@ router.get(
                     return;
                 }
 
-                // If not public, then not found
-                if (competition.visibility === 'PRIVATE') {
+                // If not public, then not found (the host always gets the
+                // participant view of their own contest).
+                const isHost = competition.host_user_id === user?.id;
+                if (competition.visibility === 'PRIVATE' && !isHost) {
                     Util.sendResponse(res, resCode.notFound);
                     return;
                 }
@@ -853,15 +855,16 @@ router.get(
 
                 // If its not live yet or non-practice not started by user, remove questions info
                 if (
-                    !(
+                    !isHost &&
+                    (!(
                         competition.visibility === 'PUBLIC' ||
                         (competition.visibility === 'INVITE' &&
                             competition.competition_invites?.[0]?.accepted_at)
                     ) ||
-                    (competition.scheduled_at &&
-                        competition.scheduled_at > now) ||
-                    (!competition.competition_sessions?.[0]?.created_at &&
-                        !competition.practice)
+                        (competition.scheduled_at &&
+                            competition.scheduled_at > now) ||
+                        (!competition.competition_sessions?.[0]?.created_at &&
+                            !competition.practice))
                 ) {
                     competition.questions = competition.questions.map(
                         (ques) => {
@@ -947,6 +950,23 @@ router.get(
                         );
                     }
                 });
+
+                // Tell the host when they are previewing content that
+                // participants cannot currently access (private contest,
+                // pending invite acceptance, not-yet-open schedule, or a
+                // non-practice contest they have not started).
+                if (isHost) {
+                    (competition as any).host_preview_only = Boolean(
+                        competition.visibility === 'PRIVATE' ||
+                        (competition.visibility === 'INVITE' &&
+                            !competition.competition_invites?.[0]
+                                ?.accepted_at) ||
+                        (competition.scheduled_at &&
+                            competition.scheduled_at > now) ||
+                        (!competition.competition_sessions?.[0]?.created_at &&
+                            !competition.practice),
+                    );
+                }
 
                 Util.sendResponseJson(res, resCode.success, competition);
             })

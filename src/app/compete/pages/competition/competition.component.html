@@ -261,6 +261,14 @@
     *ngIf="competition.id && !notStarted"
 >
     <div class="main">
+        <p
+            *ngIf="competition.host_preview_only"
+            class="info-like sticky"
+            style="color: var(--dark-red); text-align: center"
+        >
+            Host preview only: Real participants cannot see this contest's
+            questions right now or participate in it.
+        </p>
         <div
             *ngIf="this.competition.title"
             id="competition_info"

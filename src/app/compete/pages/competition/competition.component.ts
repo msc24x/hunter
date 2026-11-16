@@ -599,7 +599,13 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                             clearInterval(this.timeInterval);
                         }
 
+                        // The host always sees the full participation page,
+                        // regardless of session/schedule/community gates.
+                        const isHost =
+                            this.competition.host_user_id === this.user?.id;
+
                         if (
+                            !isHost &&
                             this.competition.community_only &&
                             !this.competition.community?.members?.length
                         ) {
@@ -609,6 +615,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                         }
                         // If submissions are not open yet, put it in not started state
                         else if (
+                            !isHost &&
                             this.competition.scheduled_at &&
                             this.competition.scheduled_at.getTime() > Date.now()
                         ) {
@@ -618,6 +625,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
 
                         // If user did not start the session for a non-practice contest, put it in not started state
                         else if (
+                            !isHost &&
                             !this.competition.competition_sessions?.[0]
                                 ?.created_at &&
                             !this.competition.practice

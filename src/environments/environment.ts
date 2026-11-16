@@ -64,6 +64,7 @@ export interface CompetitionInfo {
     time_limit: number | null;
     rating: number;
     practice: boolean;
+    host_preview_only?: boolean;
     questions?: QuestionInfo[];
     competition_sessions?: CompetitionSession[];
     competition_invites?: CompetitionInvite[];
