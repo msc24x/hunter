@@ -174,45 +174,67 @@ router.put('/competition', authenticate, loginRequired, (req, res) => {
                     const markingPublic =
                         competition.visibility != competitionBody.visibility &&
                         competitionBody.visibility == 'PUBLIC';
+                    const newPractice =
+                        competitionBody.practice ?? competition.practice;
 
-                    client.competitions
-                        .update({
-                            where: {
-                                id: competition.id,
-                                host_user_id: res.locals.user.id,
+                    const updateOp = client.competitions.update({
+                        where: {
+                            id: competition.id,
+                            host_user_id: res.locals.user.id,
+                        },
+                        data: {
+                            description: competitionBody.description || '',
+                            title: competitionBody.title || '',
+                            visibility: competitionBody.visibility,
+                            community_id: {
+                                set: competitionBody.community_id || null,
                             },
-                            data: {
-                                description: competitionBody.description || '',
-                                title: competitionBody.title || '',
-                                visibility: competitionBody.visibility,
-                                community_id: {
-                                    set: competitionBody.community_id || null,
-                                },
-                                community_only: competitionBody.community_id
-                                    ? competitionBody.community_only
-                                    : false,
-                                hidden_scoreboard:
-                                    competitionBody.hidden_scoreboard,
-                                randomize_questions:
-                                    competitionBody.randomize_questions,
-                                scheduled_at: competitionBody.scheduled_at
-                                    ? new Date(competitionBody.scheduled_at)
-                                    : null,
-                                scheduled_end_at:
-                                    competitionBody.scheduled_end_at
-                                        ? new Date(
-                                              competitionBody.scheduled_end_at,
-                                          )
-                                        : null,
-                                updated_at: new Date(),
-                                time_limit: competition.practice
-                                    ? null
-                                    : competitionBody.time_limit,
-                            },
-                            include: {
-                                host_user: true,
-                            },
-                        })
+                            community_only: competitionBody.community_id
+                                ? competitionBody.community_only
+                                : false,
+                            hidden_scoreboard:
+                                competitionBody.hidden_scoreboard,
+                            randomize_questions:
+                                competitionBody.randomize_questions,
+                            practice: newPractice,
+                            scheduled_at: competitionBody.scheduled_at
+                                ? new Date(competitionBody.scheduled_at)
+                                : null,
+                            scheduled_end_at: competitionBody.scheduled_end_at
+                                ? new Date(competitionBody.scheduled_end_at)
+                                : null,
+                            updated_at: new Date(),
+                            time_limit: newPractice
+                                ? null
+                                : competitionBody.time_limit,
+                        },
+                        include: {
+                            host_user: true,
+                        },
+                    });
+
+                    // Switching practice -> normal wipes every participant
+                    // result for this contest. Run the delete and the mode
+                    // update in one transaction so a failure cannot leave the
+                    // contest in normal mode with stale practice results.
+                    const persistOp =
+                        competition.practice && !newPractice
+                            ? client
+                                  .$transaction([
+                                      client.results.deleteMany({
+                                          where: {
+                                              question: {
+                                                  competition_id:
+                                                      competition.id,
+                                              },
+                                          },
+                                      }),
+                                      updateOp,
+                                  ])
+                                  .then(([, updated]) => updated)
+                            : updateOp;
+
+                    persistOp
                         .then((competition) => {
                             Util.sendResponseJson(
                                 res,

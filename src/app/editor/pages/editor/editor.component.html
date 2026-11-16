@@ -125,6 +125,53 @@
 </popup>
 
 <popup
+    heading="Switch Practice Mode"
+    id="practice_mode_popup"
+    (closeEvent)="handlePracticeModePopupEvent()"
+    [showControls]="false"
+    [destructive]="practiceModeTarget === false"
+>
+    <ng-container *ngIf="practiceModeTarget">
+        <p>
+            Switching to <b>practice mode</b> keeps all existing results.
+            Participants will be able to resubmit answers, long-answer responses
+            will be auto-evaluated, and the time limit will be disabled.
+        </p>
+        <manual-error
+            message="Switching back to normal mode later will permanently delete all participant results."
+        ></manual-error>
+    </ng-container>
+    <ng-container *ngIf="practiceModeTarget === false">
+        <p>
+            Switching to <b>normal mode</b> will
+            <b>permanently delete all participant results</b> for this contest.
+            Each question will allow only one attempt per participant, and the
+            time limit becomes available again.
+        </p>
+        <manual-error
+            message="You cannot restore the wiped out results even if you revert this setting later."
+        ></manual-error>
+    </ng-container>
+    <p class="info-like sticky">The change is applied when you save changes.</p>
+
+    <br />
+    <button
+        class="main"
+        [ngClass]="{ danger: practiceModeTarget === false }"
+        (click)="confirmPracticeModeChange()"
+    >
+        {{
+            practiceModeTarget
+                ? "Enable practice mode"
+                : "Switch to normal mode"
+        }}
+    </button>
+    <button class="main sim" (click)="cancelPracticeModeChange()">
+        Cancel
+    </button>
+</popup>
+
+<popup
     heading="Import / Generate Questions (BETA)"
     id="import_questions"
     (closeEvent)="handleImportPopupEvent($event)"
@@ -734,16 +781,33 @@
                 </p>
             </div>
         </div>
+
+        <div class="meta-section">
+            <h3>Danger Mode</h3>
+
+            <p style="display: flex; align-items: center">
+                Practice contest? &nbsp; &nbsp;
+                <mat-slide-toggle
+                    [(ngModel)]="competitionInfo.practice"
+                    (change)="onPracticeModeToggle($event.checked)"
+                ></mat-slide-toggle>
+            </p>
+            <p class="info-like sticky">
+                Practice contests keep every submission and allow retries.
+                Switching modes is explained before it is applied.
+            </p>
+        </div>
     </div>
     <div class="section-content">
         <ng-outlet [ngTemplateOutlet]="contestWarnings"></ng-outlet>
         <h2>
             Competition
-            <span *ngIf="competitionInfo.practice"> (For practice only) </span>
+            <span *ngIf="competitionInfo.practice"> (Practice mode) </span>
         </h2>
 
         <p *ngIf="competitionInfo.practice" class="info-like sticky">
-            This competition was initialized as a practice contest.
+            This is a practice contest — submissions are kept and can be
+            retried.
         </p>
 
         <div class="row_flex editor-first-panel" style="margin-top: 16px">

@@ -847,6 +847,35 @@ export class EditorComponent implements OnInit, OnDestroy {
         this.showPopup(false, 'delete_comp_popup');
     }
 
+    practiceModeTarget: boolean | null = null;
+
+    onPracticeModeToggle(target: boolean) {
+        this.practiceModeTarget = target;
+        this.showPopup(true, 'practice_mode_popup');
+    }
+
+    confirmPracticeModeChange() {
+        if (this.practiceModeTarget !== null) {
+            this.competitionInfo.practice = this.practiceModeTarget;
+        }
+        this.practiceModeTarget = null;
+        this.showPopup(false, 'practice_mode_popup');
+    }
+
+    cancelPracticeModeChange() {
+        // ngModel already flipped competitionInfo.practice to the target;
+        // revert it so a cancelled switch leaves the flag untouched.
+        if (this.practiceModeTarget !== null) {
+            this.competitionInfo.practice = !this.practiceModeTarget;
+        }
+        this.practiceModeTarget = null;
+        this.showPopup(false, 'practice_mode_popup');
+    }
+
+    handlePracticeModePopupEvent() {
+        this.cancelPracticeModeChange();
+    }
+
     handleGuidePopupEvent(event: string) {
         this.eventPopup.next(event);
         this.showPopup(false, 'guide');
