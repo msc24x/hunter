@@ -251,6 +251,7 @@ export interface QuestionInfo {
     points: number;
     neg_points: number;
     char_limit?: number | null;
+    randomize_choices?: boolean;
     correct_count?: number;
     case_sensitive?: boolean;
     test_cases_file?: boolean;

@@ -167,6 +167,13 @@ export default {
                 description:
                     'long type only. Minimum words acceptable in a response.',
             },
+            randomize_choices: {
+                type: 'boolean',
+                required: false,
+                default: true,
+                description:
+                    'mcq only. Whether choice order is shuffled per participant.',
+            },
             question_choices: {
                 type: 'array',
                 required: false,

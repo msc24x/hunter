@@ -32,10 +32,7 @@ const questionChoice = z.object({
         .describe('Set true to delete an existing choice'),
 });
 
-export function registerQuestionTools(
-    server: McpServer,
-    hunter: HunterClient,
-) {
+export function registerQuestionTools(server: McpServer, hunter: HunterClient) {
     server.registerTool(
         'get_questions',
         {
@@ -132,6 +129,12 @@ export function registerQuestionTools(
                     .nullable()
                     .optional()
                     .describe('long type only. Minimum words expected.'),
+                randomize_choices: z
+                    .boolean()
+                    .optional()
+                    .describe(
+                        'mcq only. Shuffle choice order per participant (default true)',
+                    ),
                 sample_cases: z
                     .string()
                     .max(1000)

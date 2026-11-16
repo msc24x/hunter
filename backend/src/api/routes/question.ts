@@ -461,6 +461,13 @@ function validateQuestionInfo(data: QuestionInfo) {
             'Characters more than 4000 are not allowed in statement';
     }
 
+    if (
+        data.randomize_choices != null &&
+        typeof data.randomize_choices !== 'boolean'
+    ) {
+        errors.randomize_choices = 'randomize_choices must be a boolean';
+    }
+
     if (data.type === config.questionTypes.code) {
         if ((data.sample_cases || '').length > 1000) {
             errors.sample_cases =
@@ -551,6 +558,7 @@ router.put(
                 neg_points: params.neg_points,
                 case_sensitive: params.case_sensitive,
                 char_limit: params.char_limit,
+                randomize_choices: params.randomize_choices ?? undefined,
                 sample_cases: params.sample_cases,
                 sample_sols: params.sample_sols,
             },
@@ -737,7 +745,9 @@ router.get(
                             ...(ques_id && { id: ques_id }),
                         },
                         include: {
-                            question_choices: true,
+                            question_choices: {
+                                orderBy: { position: 'asc' },
+                            },
                             question_materials: {
                                 include: {
                                     material: {
@@ -899,20 +909,44 @@ router.get(
                         });
                 });
 
-                // Shuffle the questions except for the host
-                if (
-                    competition.host_user_id !== user?.id &&
-                    competition.randomize_questions &&
-                    competition.competition_sessions?.[0]?.created_at
-                ) {
-                    const seed = new Date(
-                        competition.competition_sessions[0].created_at,
-                    ).getTime();
+                // Shuffle questions and MCQ choices per viewer. The seed is
+                // the viewer's session start, falling back to their user id
+                // when no session exists yet (e.g. browsing a practice
+                // contest before starting, or the host previewing the
+                // participation page). Order is therefore stable across
+                // reloads but differs between viewers.
+                const shuffleSeed =
+                    (competition.competition_sessions?.[0]?.created_at
+                        ? new Date(
+                              competition.competition_sessions[0].created_at,
+                          ).getTime()
+                        : null) ??
+                    user?.id ??
+                    0;
+
+                if (competition.randomize_questions) {
                     competition.questions = seededShuffle(
                         competition.questions,
-                        seed,
+                        shuffleSeed,
                     );
                 }
+
+                // MCQ choice order is randomized per question when the
+                // question opts in (randomize_choices defaults to true). The
+                // question id is mixed into the seed so each question gets an
+                // independent permutation.
+                competition.questions?.forEach((ques: QuestionInfo) => {
+                    if (
+                        ques.type === config.questionTypes.mcq &&
+                        ques.randomize_choices !== false &&
+                        ques.question_choices?.length
+                    ) {
+                        ques.question_choices = seededShuffle(
+                            ques.question_choices,
+                            shuffleSeed + ques.id,
+                        );
+                    }
+                });
 
                 Util.sendResponseJson(res, resCode.success, competition);
             })
@@ -1144,6 +1178,7 @@ router.post(
                                     : Number(q.position),
                             case_sensitive: q.case_sensitive ?? false,
                             char_limit: q.char_limit ?? null,
+                            randomize_choices: q.randomize_choices ?? true,
                             sample_cases: q.sample_cases ?? null,
                             sample_sols: q.sample_sols ?? null,
                             created_at: new Date(),

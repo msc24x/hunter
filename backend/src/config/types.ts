@@ -18,6 +18,7 @@ export type QuestionInfo = {
     neg_points: number;
     case_sensitive?: boolean;
     char_limit?: number | null;
+    randomize_choices?: boolean;
     correct_count?: number;
     test_cases_file?: boolean;
     sol_cases_file?: boolean;

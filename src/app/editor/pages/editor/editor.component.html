@@ -329,14 +329,12 @@
 2
 1 2 3
 4 5 6
-</pre
-    >
+</pre>
     Solutions file:
     <pre>
 6
 15
-</pre
-    >
+</pre>
 
     <h3>Saving</h3>
     <hr class="sweet-hr" />
@@ -1210,6 +1208,24 @@
                         >A participant's response will be positively marked only
                         if they select all the correct choices.</b
                     >
+                </p>
+
+                <p style="display: flex; align-items: center">
+                    Randomize choice order for each participant? &nbsp; &nbsp;
+                    <mat-slide-toggle
+                        [checked]="
+                            questionSelectedInfo.randomize_choices !== false
+                        "
+                        (change)="
+                            questionSelectedInfo.randomize_choices =
+                                $event.checked
+                        "
+                    ></mat-slide-toggle>
+                </p>
+                <p class="info-like sticky">
+                    Shuffles the order of the choices for every participant.
+                    Turn this off only if the order of the choices matters for
+                    this question.
                 </p>
 
                 <div

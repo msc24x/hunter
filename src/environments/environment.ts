@@ -180,8 +180,7 @@ export const apiEndpoints = {
     invites: environment.apiUrl + '/competitions/invites/{0}',
     getCompetitions: environment.apiUrl + '/competitions',
     question: environment.apiUrl + '/competitions/{0}/questions/{1}',
-    questionImport:
-        environment.apiUrl + '/competitions/{0}/questions/import',
+    questionImport: environment.apiUrl + '/competitions/{0}/questions/import',
     questionImportSchema:
         environment.apiUrl + '/competitions/questions/import/schema',
     deleteQuestion: environment.apiUrl + '/question/delete',
@@ -252,6 +251,7 @@ export interface QuestionInfo {
     points: number;
     neg_points: number;
     char_limit?: number | null;
+    randomize_choices?: boolean;
     correct_count?: number;
     case_sensitive?: boolean;
     test_cases_file?: boolean;

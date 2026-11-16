@@ -131,6 +131,7 @@ model questions {
 
   case_sensitive   Boolean           @default(false)
   char_limit       Int?
+  randomize_choices Boolean          @default(true)
   question_choices question_choice[]
   question_materials question_material[]
   results          results[]
