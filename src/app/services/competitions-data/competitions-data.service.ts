@@ -30,6 +30,17 @@ export class CompetitionsDataService {
         });
     }
 
+    deleteMyAttempts(id: number) {
+        return this.http.delete(
+            format(apiEndpoints.myAttempts, id.toString()),
+            {
+                responseType: 'json',
+                withCredentials: true,
+                observe: 'response',
+            },
+        );
+    }
+
     getLastSubmission(params: any) {
         let httpParams = new HttpParams();
 

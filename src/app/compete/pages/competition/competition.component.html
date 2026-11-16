@@ -88,6 +88,26 @@
 </popup>
 
 <popup
+    heading="Reset My Attempts"
+    [hidden]="!resetAttemptsP"
+    (closeEvent)="resetAttemptsP = false"
+    [showControls]="false"
+    [destructive]="true"
+>
+    <p>
+        As the <b>host</b> of this contest, you can delete your own attempts.
+        This permanently deletes <b>all of your submissions and scores</b> for
+        this contest. Other participants' attempts are not affected. Your
+        session stays active, so you can attempt the questions again.
+    </p>
+    <br />
+    <button class="main danger" (click)="resetMyAttempts()">
+        Delete my attempts
+    </button>
+    <button class="main sim" (click)="resetAttemptsP = false">Cancel</button>
+</popup>
+
+<popup
     *ngIf="!isAuthenticated && !loading"
     [heading]="'Sign in to participate'"
     [hidden]="!showSignInP"
@@ -772,6 +792,16 @@
                 >
                     <fa-icon [icon]="editIcon" size="sm"></fa-icon>
                     Edit the contest
+                </a>
+
+                <span *ngIf="isHostUser">&bull;</span>
+                <a
+                    id="reset-attempts-btn"
+                    *ngIf="isHostUser"
+                    (click)="resetAttemptsP = true"
+                >
+                    <fa-icon [icon]="negativeIcon" size="sm"></fa-icon>
+                    Reset my attempts
                 </a>
             </div>
 

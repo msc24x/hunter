@@ -175,6 +175,7 @@ export const apiEndpoints = {
     competition: environment.apiUrl + '/competition',
     competitionQuality: environment.apiUrl + '/competition/{0}/quality',
     competitionSession: environment.apiUrl + '/competition/{0}/session',
+    myAttempts: environment.apiUrl + '/competitions/{0}/my-attempts',
     competitionInvites: environment.apiUrl + '/competitions/{0}/invites',
     competitionInviteDelete:
         environment.apiUrl + '/competitions/{0}/invites/{1}',

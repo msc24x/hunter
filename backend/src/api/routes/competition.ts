@@ -7,6 +7,8 @@ import Container from 'typedi';
 import { DatabaseProvider } from '../../services/databaseProvider';
 import { sendPublicContestEmail } from '../../emails/public-contest/sender';
 import { computeContestQuality } from '../../services/contestQuality';
+import config from '../../config/config';
+import { deleteFile } from '../../util/serverStorage';
 
 var router = express.Router();
 const client = Container.get(DatabaseProvider).client();
@@ -34,6 +36,69 @@ router.delete('/competition/:id', authenticate, loginRequired, (req, res) => {
             Util.sendResponse(res, resCode.badRequest);
         });
 });
+
+// Delete the host's own attempts (results + draft files) for a contest.
+// Works in both normal and practice mode; only the host's rows are removed.
+router.delete(
+    '/competitions/:comp_id/my-attempts',
+    authenticate,
+    loginRequired,
+    (req, res) => {
+        const comp_id = parseInt(req.params.comp_id);
+        const user: UserInfo = res.locals.user;
+
+        client.competitions
+            .findUnique({
+                where: { id: comp_id },
+                select: { host_user_id: true, deleted_at: true },
+            })
+            .then(async (comp) => {
+                if (!comp || comp.deleted_at) {
+                    Util.sendResponse(res, resCode.notFound);
+                    return;
+                }
+                if (comp.host_user_id !== user.id) {
+                    Util.sendResponse(res, resCode.forbidden);
+                    return;
+                }
+
+                const [del, questions] = await Promise.all([
+                    client.results.deleteMany({
+                        where: {
+                            user_id: user.id,
+                            question: { competition_id: comp_id },
+                        },
+                    }),
+                    client.questions.findMany({
+                        where: {
+                            competition_id: comp_id,
+                            deleted_at: null,
+                        },
+                        select: { id: true },
+                    }),
+                ]);
+
+                // Best-effort cleanup of per-question draft files so stale
+                // code does not reappear after the reset.
+                await Promise.all(
+                    questions.flatMap((q) =>
+                        Util.getValidLangs().map((lang) =>
+                            deleteFile(
+                                `${config.filesPath}${comp_id}_${q.id}_${user.id}.${lang}`,
+                            ).catch(() => {}),
+                        ),
+                    ),
+                );
+
+                Util.sendResponseJson(res, resCode.success, {
+                    deleted: del.count,
+                });
+            })
+            .catch((err) => {
+                Util.sendResponse(res, resCode.serverError, err);
+            });
+    },
+);
 
 // Create a contest
 router.post('/competition', authenticate, loginRequired, (req, res) => {

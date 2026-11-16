@@ -109,6 +109,8 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     showInstructionP = false;
     detailsExpanded = false;
     showSignInP = false;
+    resetAttemptsP = false;
+    isHostUser = false;
 
     evaluationChangeOccurred = false;
 
@@ -575,6 +577,21 @@ export class CompetitionComponent implements OnInit, OnDestroy {
         );
     }
 
+    resetMyAttempts() {
+        this.resetAttemptsP = false;
+        this.competitionsService
+            .deleteMyAttempts(this.competition.id)
+            .subscribe({
+                next: () => {
+                    this.snackBar.open('Your attempts were deleted');
+                    this.fetchData();
+                },
+                error: () => {
+                    this.snackBar.open('Could not delete your attempts');
+                },
+            });
+    }
+
     fetchData() {
         this.loading++;
 
@@ -603,6 +620,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                         // regardless of session/schedule/community gates.
                         const isHost =
                             this.competition.host_user_id === this.user?.id;
+                        this.isHostUser = isHost;
 
                         if (
                             !isHost &&
