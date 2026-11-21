@@ -43,6 +43,9 @@ export class ThemeService {
 
   private applyTheme(theme: Theme) {
     document.documentElement.setAttribute('data-theme', theme);
+    document
+      .querySelector('meta[name="color-scheme"]')
+      ?.setAttribute('content', theme);
     try {
       localStorage.setItem('theme', theme);
     } catch {

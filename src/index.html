@@ -149,14 +149,13 @@
     <script>
         (function () {
             const saved = localStorage.getItem("theme");
+            const theme = saved === "dark" ? "dark" : "light";
 
-            if (saved === "dark") {
-                document.documentElement.setAttribute("data-theme", "dark");
-                localStorage.setItem("theme", "dark");
-            } else {
-                document.documentElement.setAttribute("data-theme", "light");
-                localStorage.setItem("theme", "light");
-            }
+            document.documentElement.setAttribute("data-theme", theme);
+            document
+                .querySelector('meta[name="color-scheme"]')
+                ?.setAttribute("content", theme);
+            localStorage.setItem("theme", theme);
         })();
     </script>
     <body>

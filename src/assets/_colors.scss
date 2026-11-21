@@ -1,4 +1,6 @@
 :root {
+    color-scheme: light dark;
+
     /* Light Theme (Default) */
     --app-a: #3e334d;
     --app-b: #b091d9;
@@ -78,7 +80,13 @@
     --r-pill: 999px;
 }
 
+[data-theme="light"] {
+    color-scheme: light;
+}
+
 [data-theme="dark"] {
+    color-scheme: dark;
+
     /* Deep purple-black backgrounds — brand stays purple, not : var(--gray); */
     --app-a: #0c0910; /* Deepest bg — near-black, purple-tinted */
     --app-b: #9b72d8; /* Primary accent — slightly toned vs light theme */
