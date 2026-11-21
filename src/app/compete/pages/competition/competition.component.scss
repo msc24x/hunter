@@ -390,13 +390,43 @@
 }
 
 .has-ended-info {
-    @include basicBack;
-    margin-block: 1rem;
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
     display: flex;
     justify-content: center;
-    gap: 1rem;
     align-items: center;
+    padding: 1rem;
+    border-radius: var(--r-lg);
+    overflow: hidden;
     cursor: pointer;
+    background-color: color-mix(in srgb, var(--white) 55%, transparent);
+    backdrop-filter: blur(3px);
+    transition: opacity 160ms ease-out;
+
+    .ended-card {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.9rem 1.4rem;
+        font-size: var(--fs-body);
+        color: var(--cute-panel-color);
+        background-color: var(--cute-panel-bg);
+        border: 1px solid var(--cute-panel-border);
+        border-radius: var(--r-lg);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .ended-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+
+        span {
+            font-size: var(--fs-caption);
+            opacity: 0.85;
+        }
+    }
 }
 
 #submit_controls {
@@ -633,6 +663,13 @@ textarea {
 }
 
 #competition_info {
+    position: relative;
+
+    &:hover .has-ended-info:not(:focus-within) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
     margin-bottom: 1rem;
     padding: 1.3rem;
     // background-color: var(--dim-white);

@@ -524,20 +524,25 @@
                     </span>
                 </div>
             </div>
-        </div>
 
-        <div
-            *ngIf="hasEnded"
-            [routerLink]="'/compete'"
-            class="has-ended-info cute-panel"
-        >
-            <fa-icon [icon]="lockIcon" size="2x" animation="fade"></fa-icon>
-            <span>
-                Oops! This competition has already closed and is
-                <b>no longer accepting submissions</b>, but there are plenty of
-                other live competitions waiting for you. Click here to jump in
-                and keep practicing!
-            </span>
+            <div
+                *ngIf="hasEnded"
+                [routerLink]="'/compete'"
+                class="has-ended-info"
+                (click)="$event.stopPropagation()"
+            >
+                <div class="ended-card">
+                    <fa-icon [icon]="lockIcon"></fa-icon>
+                    <div class="ended-text">
+                        <b>Submissions closed</b>
+                        <span
+                            >This contest has ended and is no longer accepting
+                            responses. Browse other live contests to keep
+                            practicing.</span
+                        >
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div
