@@ -402,6 +402,8 @@
     align-items: center;
     margin-block: 1rem;
     gap: 0.5rem;
+    white-space: nowrap;
+    flex-wrap: wrap;
 
     #share-btn {
         color: var(--text-black);
@@ -554,6 +556,7 @@
 .question-side-section {
     &:not(.ace-editor) {
         @include basicBack;
+        padding-bottom: 2rem;
     }
 }
 

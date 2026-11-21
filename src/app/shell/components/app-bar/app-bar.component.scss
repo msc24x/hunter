@@ -16,7 +16,13 @@ div.appBar {
         position: sticky;
         top: 0;
         z-index: 990;
-        background-color: var(--body-bg);
+        // background-color: var(--body-bg);
+        background: linear-gradient(
+            to bottom,
+            var(--body-bg) 0%,
+            var(--body-bg) 60%,
+            transparent 100%
+        );
 
         // Decorative fade below the bar — must not add layout height.
         &::after {
@@ -27,7 +33,6 @@ div.appBar {
             right: 0;
             height: 1.5rem;
             pointer-events: none;
-            background: linear-gradient(to bottom, var(--body-bg), transparent);
         }
     }
 
