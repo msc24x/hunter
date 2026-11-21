@@ -63,8 +63,14 @@
     cursor: pointer;
 }
 
-#pts_desc::-webkit-scrollbar {
-    display: none;
+#pts_desc {
+    scrollbar-width: none;
+}
+
+@supports not (scrollbar-width: none) {
+    #pts_desc::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 code-editor {

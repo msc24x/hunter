@@ -749,6 +749,7 @@ input.answer-revealed {
 
     #solution_output {
         scroll-margin: 24px;
+        scrollbar-width: none;
         background-color: var(--whitesmoke);
         width: 50%;
         overflow: scroll;
@@ -787,8 +788,10 @@ input.answer-revealed {
             max-height: 256px;
         }
     }
+}
 
-    #solution_output::-webkit-scrollbar {
+@supports not (scrollbar-width: none) {
+    #output_points #solution_output::-webkit-scrollbar {
         display: none;
     }
 }

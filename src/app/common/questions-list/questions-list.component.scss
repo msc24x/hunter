@@ -6,11 +6,14 @@
     z-index: 50;
 }
 
-.questions_list::-webkit-scrollbar {
-    display: none;
+@supports not (scrollbar-width: none) {
+    .questions_list::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .questions_list {
+    scrollbar-width: none;
     list-style: none;
     padding: 0px;
     display: flex;
