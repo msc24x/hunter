@@ -301,59 +301,6 @@
             }
         }
     }
-
-    .progress-container {
-        display: flex;
-        align-items: stretch;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-
-        .progress-box {
-            font-size: var(--fs-h3);
-            background-color: var(--whitesmoke);
-            padding: 1rem;
-            padding-right: 1.3rem;
-            width: fit-content;
-            display: inline-block;
-            border-radius: var(--r-md);
-            flex-grow: 1;
-            @include sweetBorder;
-
-            .progress-num {
-                font-weight: bold;
-                font-size: var(--fs-h2);
-                margin-inline: 0.2rem;
-            }
-
-            greenred {
-                margin-top: 0.3rem;
-            }
-
-            &.score-box {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 0.1rem;
-                padding-block: 0.8rem;
-                text-align: center;
-
-                .score-num {
-                    font-size: var(--fs-display);
-                    font-weight: 700;
-                    line-height: 1;
-                }
-
-                .score-label {
-                    font-size: var(--fs-body);
-                    opacity: 0.8;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.3rem;
-                }
-            }
-        }
-    }
 }
 
 .questions-container {
@@ -842,10 +789,6 @@ textarea {
         transition: height 200ms;
 
         @include sweetBorder();
-
-        .progress-box {
-            border: none;
-        }
 
         .loading {
             font-size: var(--fs-h3);

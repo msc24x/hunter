@@ -1020,59 +1020,6 @@
                 ></greenred>
             </div>
         </div>
-        <ng-template #overallProgress>
-            <div>
-                <div *ngIf="competition.questions" class="progress-container">
-                    <div class="progress-box">
-                        <span class="progress-num">
-                            {{ questionsProgress.length }} of
-                            {{ competition.questions.length }}
-                        </span>
-                        Questions Attempted
-                        <greenred
-                            [green_number]="questionsProgress.length"
-                            [red_number]="
-                                (competition.questions.length || 1) -
-                                questionsProgress.length
-                            "
-                            green_label="Attempted"
-                            red_label="Unattempted"
-                        ></greenred>
-                    </div>
-
-                    <div class="progress-box">
-                        <span class="progress-num">
-                            {{ getAcceptedSolutions() }} of
-                            {{ questionsProgress.length }}
-                        </span>
-                        Questions Accepted
-                        <greenred
-                            [green_number]="getAcceptedSolutions()"
-                            [red_number]="
-                                questionsProgress.length -
-                                getAcceptedSolutions()
-                            "
-                            green_label="Accepted"
-                            red_label="Not Accepted"
-                        ></greenred>
-                    </div>
-
-                    <div class="progress-box score-box cute-panel">
-                        <span class="score-num">
-                            {{ getTotalScore() }}
-                        </span>
-                        <span class="score-label">
-                            points earned
-                            <infotip
-                                *ngIf="competition.practice"
-                                message="Will not affect your profile, since this is a practice contest only."
-                            ></infotip>
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </ng-template>
-
         <ng-template #questionEvaluation>
             <h2>Question Evaluation</h2>
             <p class="info-like" *ngIf="competition.practice">
@@ -1089,11 +1036,6 @@
                 </question-evaluation>
 
                 <div id="solution_output">
-                    <ng-outlet
-                        [ngTemplateOutlet]="overallProgress"
-                        [ngTemplateOutletContext]="{ hideTitle: true }"
-                        *ngIf="questionSelectedInfo.type !== 0"
-                    ></ng-outlet>
                     <div class="loading" *ngIf="judgeInProgress">
                         <fa-icon
                             [icon]="judgeLoadingIcon"
@@ -1118,17 +1060,6 @@
                     ></pretty-meta>
                 </div>
             </div>
-
-            <br />
-            <h2
-                *ngIf="competition.questions && questionSelectedInfo.type === 0"
-            >
-                Your Overall Progress
-            </h2>
-            <ng-outlet
-                [ngTemplateOutlet]="overallProgress"
-                *ngIf="questionSelectedInfo.type === 0"
-            ></ng-outlet>
         </ng-template>
 
         <ng-container
