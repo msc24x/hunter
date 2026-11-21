@@ -1,7 +1,7 @@
 <app-bar
     *ngIf="!isFocusMode"
-    [sticky]="true"
-    [actionsTpl]="contestBarActions"
+    [sticky]="!notStarted"
+    [actionsTpl]="notStarted ? undefined : contestBarActions"
 ></app-bar>
 <ng-template #contestBarActions>
     <a
