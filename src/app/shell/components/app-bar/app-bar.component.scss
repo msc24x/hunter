@@ -16,12 +16,19 @@ div.appBar {
         position: sticky;
         top: 0;
         z-index: 990;
-        padding-bottom: 1.5rem;
-        background: linear-gradient(
-            to bottom,
-            var(--body-bg) 55%,
-            transparent 100%
-        );
+        background-color: var(--body-bg);
+
+        // Decorative fade below the bar — must not add layout height.
+        &::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: 1.5rem;
+            pointer-events: none;
+            background: linear-gradient(to bottom, var(--body-bg), transparent);
+        }
     }
 
     #logout_btn {
@@ -208,6 +215,7 @@ div.appBar {
             display: flex;
             flex-wrap: wrap;
             list-style-type: none;
+            margin: 0;
 
             a {
                 text-align: center;
