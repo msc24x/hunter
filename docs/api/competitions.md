@@ -59,6 +59,7 @@ Body must include `id` and `host_user_id` (your user id). Fields:
 | `randomize_questions` | bool |
 | `scheduled_at` / `scheduled_end_at` | ISO datetimes or null; end must be after start |
 | `time_limit` | minutes, 0–5760 (ignored for practice) |
+| `practice` | bool; see mode-switch semantics below |
 
 Validation errors come back as `{ field: message }` (`400`). Community
 permission is checked (`MANAGE_COMPETITIONS` or admin).
@@ -68,7 +69,19 @@ exist (see quality endpoint) forces it back to `PRIVATE`. First time a
 contest goes PUBLIC, `first_public_at` is set and community members are
 emailed.
 
+**Practice-mode switch:** `practice: true → false` deletes every
+participant's `results` and `competition_sessions` for the contest in the
+same transaction as the update, so nobody enters normal mode with stale
+attempts or an expired personal timer. `false → true` preserves them.
+
 ## `DELETE /api/competition/:id` — delete `login` (host only)
+
+## `DELETE /api/competitions/:comp_id/my-attempts` — reset `login`
+
+Deletes all of **your own** `results` for the contest plus your saved
+code-draft files. Hosts may reset on any contest; participants only on
+`practice` contests (`403` otherwise). Responds `200` with the deleted
+count.
 
 ## `POST /api/competition/:id/session` — join contest `login`
 

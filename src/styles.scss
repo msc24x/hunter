@@ -597,6 +597,12 @@ question-display {
         }
     }
 
+    &.practice {
+        color: var(--cute-panel-color);
+        background-color: var(--cute-panel-bg);
+        border-color: var(--cute-panel-border);
+    }
+
     .chip-label {
         font-weight: 400;
         color: var(--gray);

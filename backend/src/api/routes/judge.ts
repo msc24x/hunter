@@ -1,6 +1,11 @@
 import express, { Request, Response } from 'express';
 import models from '../../database/containers/models';
-import { HunterExecutable, QuestionInfo, UserInfo } from '../../config/types';
+import {
+    ExeInfo,
+    HunterExecutable,
+    QuestionInfo,
+    UserInfo,
+} from '../../config/types';
 import { Util } from '../../util/util';
 import { readFile } from 'fs';
 import { authenticate, loginRequired } from '../auth';
@@ -202,6 +207,45 @@ function safeRouteToQuestion(
     return promise;
 }
 
+function persistSubmission(
+    res: Response,
+    user: UserInfo,
+    hunterExecutable: HunterExecutable,
+    question: QuestionInfo,
+    exeInfo: ExeInfo,
+) {
+    const practice = question.competitions?.practice === true;
+
+    client.results
+        .findFirst({
+            where: {
+                user_id: user.id,
+                question_id: question.id,
+            },
+        })
+        .then(async (existingResult) => {
+            if (existingResult && !practice) {
+                Util.sendResponse(
+                    res,
+                    resCode.badRequest,
+                    'Already submitted a response',
+                );
+                return;
+            }
+
+            await scoreboardService.updateResult(
+                user,
+                hunterExecutable,
+                exeInfo,
+                question,
+                practice,
+            );
+
+            Util.sendResponseJson(res, resCode.success, exeInfo);
+        })
+        .catch((err) => Util.sendResponse(res, resCode.serverError, err));
+}
+
 function judgeCodeQuestion(req: Request, res: Response) {
     const hunterExecutable = req.body.exec as HunterExecutable;
     const samples = req.body.samples as boolean;
@@ -302,53 +346,12 @@ function judgeMcqQuestion(req: Request, res: Response) {
             }
         });
 
-        client.results
-            .findFirst({
-                where: {
-                    user_id: user.id,
-                    question_id: question.id,
-                },
-                include: {
-                    question: {
-                        include: {
-                            competitions: {
-                                select: {
-                                    practice: true,
-                                },
-                            },
-                        },
-                    },
-                },
-            })
-            .then(async (existingResult) => {
-                if (
-                    existingResult &&
-                    !existingResult.question.competitions.practice
-                ) {
-                    Util.sendResponse(
-                        res,
-                        resCode.badRequest,
-                        'Already submitted a response',
-                    );
-                    return;
-                }
-
-                var resInfo = {
-                    expected: '',
-                    meta: '',
-                    output: '',
-                    success: success,
-                };
-
-                await scoreboardService.updateResult(
-                    user,
-                    hunterExecutable,
-                    resInfo,
-                    question,
-                );
-
-                Util.sendResponseJson(res, resCode.success, resInfo);
-            });
+        persistSubmission(res, user, hunterExecutable, question, {
+            expected: '',
+            meta: '',
+            output: '',
+            success: success,
+        });
     });
 }
 
@@ -394,53 +397,12 @@ function judgeFillQuestion(req: Request, res: Response) {
 
             success = correctChoices.includes(userAnswer);
 
-            client.results
-                .findFirst({
-                    where: {
-                        user_id: user.id,
-                        question_id: question.id,
-                    },
-                    include: {
-                        question: {
-                            include: {
-                                competitions: {
-                                    select: {
-                                        practice: true,
-                                    },
-                                },
-                            },
-                        },
-                    },
-                })
-                .then(async (existingResult) => {
-                    if (
-                        existingResult &&
-                        !existingResult.question.competitions.practice
-                    ) {
-                        Util.sendResponse(
-                            res,
-                            resCode.badRequest,
-                            'Already submitted a response',
-                        );
-                        return;
-                    }
-
-                    var resInfo = {
-                        expected: '',
-                        meta: '',
-                        output: '',
-                        success: success,
-                    };
-
-                    await scoreboardService.updateResult(
-                        user,
-                        hunterExecutable,
-                        resInfo,
-                        question,
-                    );
-
-                    Util.sendResponseJson(res, resCode.success, resInfo);
-                });
+            persistSubmission(res, user, hunterExecutable, question, {
+                expected: '',
+                meta: '',
+                output: '',
+                success: success,
+            });
         },
     );
 }
@@ -477,49 +439,12 @@ function judgeLongQuestion(req: Request, res: Response) {
                 return;
             }
 
-            client.results
-                .findFirst({
-                    where: {
-                        user_id: user.id,
-                        question_id: question.id,
-                    },
-                    include: {
-                        question: {
-                            include: {
-                                competitions: {
-                                    select: {
-                                        practice: true,
-                                    },
-                                },
-                            },
-                        },
-                    },
-                })
-                .then(async (existingResult) => {
-                    if (existingResult && !question.competitions!.practice) {
-                        Util.sendResponse(
-                            res,
-                            resCode.badRequest,
-                            'Already submitted a response',
-                        );
-                        return;
-                    }
-
-                    await scoreboardService.updateResult(
-                        user,
-                        hunterExecutable,
-                        {
-                            expected: '',
-                            meta: '',
-                            output: '',
-                            success: success,
-                        },
-                        question,
-                        question.competitions!.practice,
-                    );
-
-                    Util.sendResponse(res, resCode.success);
-                });
+            persistSubmission(res, user, hunterExecutable, question, {
+                expected: '',
+                meta: '',
+                output: '',
+                success: success,
+            });
         },
     );
 }

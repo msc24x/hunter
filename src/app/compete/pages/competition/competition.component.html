@@ -7,7 +7,9 @@
     <a
         class="bar-chip clickable"
         *ngIf="isAuthenticated && questionsProgress.length > 0"
+        tabindex="0"
         (click)="openProgressReport()"
+        (keydown.enter)="openProgressReport()"
         matTooltip="View your progress report"
     >
         <fa-icon [icon]="progressIcon" size="sm"></fa-icon>
@@ -28,6 +30,17 @@
                 "
             ></span>
         </span>
+    </a>
+    <a
+        class="bar-chip practice"
+        *ngIf="competition.practice"
+        matTooltip="Contest is set as a practice only, allowing you to
+            attempt the contest multiple times. You can submit your
+            responses any number of times. Any positive or negative
+            points here won't affect your user profile."
+    >
+        <fa-icon [icon]="practiceIcon" size="sm"></fa-icon>
+        For Practice Only
     </a>
     <a class="bar-chip" *ngIf="competition.id">
         <fa-icon [icon]="clockIcon" size="sm"></fa-icon>
@@ -461,18 +474,6 @@
 
             <div class="info-tags">
                 <span
-                    *ngIf="competition.practice"
-                    class="info-tag practice"
-                    matTooltip="Contest is set as a practice only, allowing you to
-                        attempt the contest multiple times. You can submit your
-                        responses any number of times. Any positive or negative
-                        points here won't affect your user profile."
-                >
-                    <fa-icon [icon]="practiceIcon"></fa-icon>
-                    For Practice Only
-                </span>
-
-                <span
                     class="info-tag"
                     matTooltip="Host"
                     (click)="$event.stopPropagation()"
@@ -556,19 +557,23 @@
 
             <div
                 *ngIf="hasEnded"
-                [routerLink]="'/compete'"
+                [routerLink]="timeLimitReached ? null : '/compete'"
                 class="has-ended-info"
                 (click)="$event.stopPropagation()"
             >
                 <div class="ended-card">
                     <fa-icon [icon]="lockIcon"></fa-icon>
                     <div class="ended-text">
-                        <b>Submissions closed</b>
-                        <span
-                            >This contest has ended and is no longer accepting
-                            responses. Browse other live contests to keep
-                            practicing.</span
-                        >
+                        <b>{{
+                            timeLimitReached
+                                ? "Time limit reached"
+                                : "Submissions closed"
+                        }}</b>
+                        <span>{{
+                            timeLimitReached
+                                ? "Your personal time limit for this contest is up. It is still live for other participants."
+                                : "This contest has ended and is no longer accepting responses. Browse other live contests to keep practicing."
+                        }}</span>
                     </div>
                 </div>
             </div>
@@ -931,7 +936,7 @@
                     Report/Feedback
                 </a>
                 <a
-                    id="report-btn"
+                    id="edit-btn"
                     *ngIf="competition.host_user_id === user?.id"
                     [routerLink]="'/editor/' + competition.id"
                 >
@@ -961,18 +966,6 @@
                 >
                     <fa-icon [icon]="playIcon"></fa-icon>
                     &nbsp; Run Tests
-                </div>
-
-                <div
-                    class="button"
-                    id="progress_report_btn"
-                    *ngIf="isFocusMode && questionsProgress.length > 0"
-                    (click)="openProgressReport()"
-                    [matTooltipPosition]="'above'"
-                    [matTooltip]="'View your progress report'"
-                >
-                    <fa-icon [icon]="progressIcon"></fa-icon>
-                    &nbsp; Progress Report
                 </div>
 
                 <div

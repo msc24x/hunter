@@ -106,14 +106,15 @@ export class ScoreboardComponent implements OnInit, OnChanges {
     }
 
     calcAheadOf() {
-        const aheadOfPerc =
-            ((1 +
-                this.meta!.total -
-                (this.meta!.user_details?.user_rank || this.meta!.total)) /
-                this.meta!.total) *
-            100;
-
-        return Math.round(aheadOfPerc);
+        const total = this.meta!.total;
+        const rank = this.meta!.user_details?.user_rank ?? total;
+        if (!total) {
+            return 0;
+        }
+        return Math.max(
+            0,
+            Math.min(100, Math.round(((total - rank) / total) * 100)),
+        );
     }
 
     uiShowUserRow() {

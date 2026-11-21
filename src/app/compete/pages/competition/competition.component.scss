@@ -89,6 +89,7 @@
             font-weight: 700;
             color: var(--gray);
             letter-spacing: 0.05em;
+            text-transform: uppercase;
         }
 
         .rail-v {
@@ -407,6 +408,7 @@
     }
 
     #report-btn,
+    #edit-btn,
     #reset-attempts-btn,
     #focus-btn {
         color: var(--text-black);
@@ -668,12 +670,6 @@ textarea {
         color: var(--gray);
         background-color: rgba(128, 128, 128, 0.1);
         @include sweetBorder;
-
-        &.practice {
-            color: var(--cute-panel-color);
-            background-color: var(--cute-panel-bg);
-            border-color: var(--cute-panel-border);
-        }
 
         &.toggle {
             color: var(--btn-main-fg);

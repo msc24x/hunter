@@ -138,7 +138,7 @@ keyword `large`), `20px`, `30px`, `120px` (register tagline).
 | competition.scss | `.score-num` / `.progress-num` / `.progress-box` | 2.2 / 1.4 / 1.3rem |
 | competition.scss | `.choice` / `.nav-controls` / `.info-tag` | 1.1 / 0.9 / 0.95rem |
 | competition.scss | `#solution_output` (+loading 1.2/1.5rem) | 1rem |
-| competition.scss | `#duration_info span` (timer) | inherits 1.2rem, `font-family: monospace` |
+| styles.scss | `.bar-chip` (app-bar chips, incl. duration) | `var(--fs-caption)` |
 | competition.html | inline spans (q-count, type count, ques-type-label) | 1.2 / 0.8 / 1rem inline |
 | invite | — | all inherit |
 
@@ -207,8 +207,8 @@ text (1→1.05rem @900px); home/about/docs-mcp use container-level
    leaks to inheriting children only; heading shrinks while container grows.
 7. `code-editor .editor-instance { font-size:1rem }` doesn't affect Ace
    (Ace uses its own `fontSize` option, currently unset → 12px default).
-8. `#duration_info span` timer uses bare `monospace` while `code` uses the
-   proper mono stack — inconsistent.
+8. ~~`#duration_info span` timer uses bare `monospace`~~ — resolved: the
+   element was removed; duration now renders in `.bar-chip` chips.
 9. Dead typography CSS: home (`#logo` 9rem, `#login_tag` 4.5rem, `.hero`),
    about (`min(16vw,6rem)` on commented-out span), editor + editor-menu
    (multiple), competitions-list (`.heading`, `p.heading`, `s`),

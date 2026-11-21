@@ -1,11 +1,12 @@
 import {
     Component,
     ElementRef,
+    HostListener,
     OnDestroy,
     OnInit,
     ViewChild,
 } from '@angular/core';
-import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ScoresDataService } from 'src/app/services/data/scores-data.service';
 import {
@@ -59,7 +60,6 @@ import { prettyDuration } from 'src/app/utils/utils';
 import { Title } from '@angular/platform-browser';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { faCircle, faClock } from '@fortawesome/free-regular-svg-icons';
-import { LocationStrategy } from '@angular/common';
 import confetti from 'canvas-confetti';
 
 @Component({
@@ -156,7 +156,6 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     startable = false;
     communityMemberRequired = false;
 
-    routerSubsc: Subscription | null = null;
     subscriptions: Subscription[] = [];
     timeInterval: any = null;
 
@@ -168,7 +167,6 @@ export class CompetitionComponent implements OnInit, OnDestroy {
         private scoresDataService: ScoresDataService,
         private titleService: Title,
         private snackBar: MatSnackBar,
-        private location: LocationStrategy,
     ) {
         const idParam = parseInt(
             this.route.snapshot.paramMap.get('competition_id') || '',
@@ -266,20 +264,15 @@ export class CompetitionComponent implements OnInit, OnDestroy {
             .classList.remove('hidden');
 
         this.unsubscribeAll();
-        this.routerSubsc?.unsubscribe();
+        clearInterval(this.timeInterval);
     }
 
     unsubscribeAll() {
-        this.routerSubsc?.unsubscribe();
-        this.routerSubsc = this.router.events.subscribe((event) => {
-            if (event instanceof NavigationStart) {
-                let sub = this.subscriptions.pop();
-                while (sub) {
-                    sub.unsubscribe();
-                    sub = this.subscriptions.pop();
-                }
-            }
-        });
+        let sub = this.subscriptions.pop();
+        while (sub) {
+            sub.unsubscribe();
+            sub = this.subscriptions.pop();
+        }
     }
 
     getTimeLimit() {
@@ -341,7 +334,12 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     }
 
     selectNextPrev(i: number) {
-        this.selectQuestion(this.questionSelected + i);
+        const count = this.competition.questions?.length ?? 0;
+        const next = Math.min(
+            Math.max(this.questionSelected + i, 0),
+            count - 1,
+        );
+        this.selectQuestion(next);
     }
 
     uiIsContestStartable() {
@@ -597,17 +595,24 @@ export class CompetitionComponent implements OnInit, OnDestroy {
 
     resetMyAttempts() {
         this.resetAttemptsP = false;
-        this.competitionsService
-            .deleteMyAttempts(this.competition.id)
-            .subscribe({
-                next: () => {
-                    this.snackBar.open('Your attempts were deleted');
-                    this.fetchData();
-                },
-                error: () => {
-                    this.snackBar.open('Could not delete your attempts');
-                },
-            });
+        this.subscriptions.push(
+            this.competitionsService
+                .deleteMyAttempts(this.competition.id)
+                .subscribe({
+                    next: () => {
+                        this.snackBar.open('Your attempts were deleted');
+                        this.competition.questions?.forEach((q) => {
+                            localStorage.removeItem(
+                                `code-c${this.competition.id}-q${q.id}`,
+                            );
+                        });
+                        this.fetchData();
+                    },
+                    error: () => {
+                        this.snackBar.open('Could not delete your attempts');
+                    },
+                }),
+        );
     }
 
     fetchData() {
@@ -713,6 +718,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                         }
 
                         if (submissionsClosingAt !== null) {
+                            clearInterval(this.timeInterval);
                             this.timeInterval = setInterval(() => {
                                 let seconds =
                                     (submissionsClosingAt!.getTime() -
@@ -818,7 +824,10 @@ export class CompetitionComponent implements OnInit, OnDestroy {
         if (!total || !rank) {
             return null;
         }
-        return Math.round(((1 + total - rank) / total) * 100);
+        return Math.max(
+            0,
+            Math.min(100, Math.round(((total - rank) / total) * 100)),
+        );
     }
 
     getReportStatusIcon(question_id: number) {
@@ -834,8 +843,11 @@ export class CompetitionComponent implements OnInit, OnDestroy {
         return `${qp ? qp.total : '—'}/${question.points}`;
     }
 
-    get compactTypeLabels() {
-        return window.innerWidth <= 720;
+    compactTypeLabels = window.innerWidth <= 720;
+
+    @HostListener('window:resize')
+    onWindowResize() {
+        this.compactTypeLabels = window.innerWidth <= 720;
     }
 
     selectQuestion(index: number, updateUrl = true) {

@@ -274,9 +274,9 @@ router.put('/competition', authenticate, loginRequired, (req, res) => {
                                 ? new Date(competitionBody.scheduled_end_at)
                                 : null,
                             updated_at: new Date(),
-                            time_limit: newPractice
-                                ? null
-                                : competitionBody.time_limit,
+                            time_limit:
+                                competitionBody.time_limit ??
+                                competition.time_limit,
                         },
                         include: {
                             host_user: true,
@@ -284,9 +284,10 @@ router.put('/competition', authenticate, loginRequired, (req, res) => {
                     });
 
                     // Switching practice -> normal wipes every participant
-                    // result for this contest. Run the delete and the mode
-                    // update in one transaction so a failure cannot leave the
-                    // contest in normal mode with stale practice results.
+                    // result and session for this contest, so nobody starts
+                    // the normal mode with a stale entry time. Run the
+                    // deletes and the mode update in one transaction so a
+                    // failure cannot leave the contest half-migrated.
                     const persistOp =
                         competition.practice && !newPractice
                             ? client
@@ -299,9 +300,14 @@ router.put('/competition', authenticate, loginRequired, (req, res) => {
                                               },
                                           },
                                       }),
+                                      client.competition_session.deleteMany({
+                                          where: {
+                                              competition_id: competition.id,
+                                          },
+                                      }),
                                       updateOp,
                                   ])
-                                  .then(([, updated]) => updated)
+                                  .then(([, , updated]) => updated)
                             : updateOp;
 
                     persistOp

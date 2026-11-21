@@ -75,8 +75,7 @@ Everything routed through a mixin is already consistent — the sprawl is in the
 | compete/competition.component.scss | `.choice` (mcq) | 1rem |
 | compete/competition.component.scss | `#competition_info` | 1.5rem |
 | compete/competition.component.scss | `.info-tag` | 0.6rem |
-| compete/competition.component.scss | `#duration_info` | 0.6rem |
-| compete/competition.component.scss | `#duration_info span` | 0.5rem |
+| styles.scss | `.bar-chip` (app-bar chips) | 999px |
 | compete/competition.component.scss | `#solution_output` | 1rem |
 | compete/competition.component.scss | `pre` | 0.5rem |
 | compete/invite.component.scss | `.invite-box` | 2rem |
