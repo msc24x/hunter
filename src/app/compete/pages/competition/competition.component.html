@@ -31,18 +31,7 @@
             ></span>
         </span>
     </a>
-    <a
-        class="bar-chip practice"
-        *ngIf="competition.practice"
-        matTooltip="Contest is set as a practice only, allowing you to
-            attempt the contest multiple times. You can submit your
-            responses any number of times. Any positive or negative
-            points here won't affect your user profile."
-    >
-        <fa-icon [icon]="practiceIcon" size="sm"></fa-icon>
-        For Practice Only
-    </a>
-    <a class="bar-chip" *ngIf="competition.id">
+    <a class="bar-chip time" *ngIf="competition.id">
         <fa-icon [icon]="clockIcon" size="sm"></fa-icon>
         {{
             hasEnded
@@ -51,6 +40,33 @@
                     : "Submissions Closed"
                 : timeRemaining
         }}
+    </a>
+    <a class="bar-chip practice" *ngIf="competition.practice">
+        <span
+            class="chip-part"
+            matTooltip="Contest is set as a practice only, allowing you to
+                attempt the contest multiple times. You can submit your
+                responses any number of times. Any positive or negative
+                points here won't affect your user profile."
+        >
+            <fa-icon [icon]="practiceIcon" size="sm"></fa-icon>
+            For Practice Only
+        </span>
+        <span class="chip-sep"></span>
+        <span
+            class="chip-part answers-toggle"
+            [class.on]="showAnswers"
+            (click)="toggleShowAnswers()"
+        >
+            <fa-icon
+                [icon]="showAnswers ? eyeSlashIcon : eyeIcon"
+                size="sm"
+                [fixedWidth]="true"
+            ></fa-icon>
+            <span class="answers-label"
+                >{{ showAnswers ? "Hide" : "Show" }} answers</span
+            >
+        </span>
     </a>
 </ng-template>
 <app-loading *ngIf="loading"></app-loading>
@@ -166,6 +182,22 @@
         Delete my attempts
     </button>
     <button class="main sim" (click)="resetAttemptsP = false">Cancel</button>
+</popup>
+
+<popup
+    heading="Verified Solution"
+    [hidden]="!showSolutionP"
+    (closeEvent)="showSolutionP = false"
+    [showControls]="false"
+    [wide]="true"
+>
+    <code-editor
+        [editable]="false"
+        [code]="questionSelectedInfo?.question_verification?.submission || ''"
+        [languageSelected]="
+            questionSelectedInfo?.question_verification?.language || 'cpp'
+        "
+    ></code-editor>
 </popup>
 
 <popup
@@ -677,6 +709,12 @@
                 "
                 [(code)]="codeWritten"
                 [(languageSelected)]="languageSelected"
+                [solutionAvailable]="
+                    showAnswers &&
+                    competition.practice &&
+                    !!questionSelectedInfo.question_verification
+                "
+                (viewSolution)="showSolutionP = true"
                 (fetchLastSubmission)="fetchLastSubmission()"
             >
             </code-editor>
@@ -747,6 +785,12 @@
                         *ngFor="
                             let choice of questionSelectedInfo.question_choices
                         "
+                        [ngClass]="{
+                            'correct-answer':
+                                showAnswers &&
+                                competition.practice &&
+                                choice.is_correct,
+                        }"
                         (click)="handleChoiceSelection(choice)"
                         [matTooltip]="
                             showChoiceAsSelected(choice)
@@ -799,6 +843,9 @@
                 <input
                     type="text"
                     [(ngModel)]="questionSelectedInfo.user_answer"
+                    [ngClass]="{
+                        'answer-revealed': isRevealedCorrect(),
+                    }"
                     [value]="
                         getLastSubmission(questionSelectedInfo)?.submission
                     "
@@ -906,7 +953,7 @@
                     Share Contest
                 </a>
 
-                &bull;
+                <!-- &bull;
 
                 <a
                     id="focus-btn"
@@ -922,7 +969,7 @@
                         size="sm"
                     ></fa-icon>
                     {{ isFocusMode ? "Exit Focus mode" : "Focus mode" }}
-                </a>
+                </a> -->
 
                 &bull;
 

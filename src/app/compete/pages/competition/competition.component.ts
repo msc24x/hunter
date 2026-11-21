@@ -55,6 +55,8 @@ import {
     faUserMinus,
     faShareAlt,
     faRepeat,
+    faEye,
+    faEyeSlash,
 } from '@fortawesome/free-solid-svg-icons';
 import { prettyDuration } from 'src/app/utils/utils';
 import { Title } from '@angular/platform-browser';
@@ -97,6 +99,8 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     shareIcon = faShareAlt;
     expandIcon = faExpand;
     compressIcon = faCompress;
+    eyeIcon = faEye;
+    eyeSlashIcon = faEyeSlash;
 
     isFocusMode = false;
     splitPercent = 45;
@@ -412,7 +416,22 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                         question_id: this.questionSelectedInfo.id,
                         type: this.questionSelectedInfo.type,
                     },
-                    solution: this.questionSelectedInfo,
+                    // MCQ selection is tracked on `selected`; the wire
+                    // format marks chosen choices via `is_correct`.
+                    solution:
+                        this.questionSelectedInfo.type === 1
+                            ? {
+                                  ...this.questionSelectedInfo,
+                                  question_choices:
+                                      this.questionSelectedInfo.question_choices?.map(
+                                          (choice) => ({
+                                              ...choice,
+                                              is_correct:
+                                                  choice.selected === true,
+                                          }),
+                                      ),
+                              }
+                            : this.questionSelectedInfo,
                 })
                 .subscribe({
                     next: (res) => {
@@ -844,10 +863,70 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     }
 
     compactTypeLabels = window.innerWidth <= 720;
+    showAnswers = false;
+    showSolutionP = false;
 
     @HostListener('window:resize')
     onWindowResize() {
         this.compactTypeLabels = window.innerWidth <= 720;
+    }
+
+    // On practice contests with "show answers" on, fill questions get
+    // their first accepted answer pre-filled in the input.
+    maybeRevealAnswer() {
+        const ques = this.questionSelectedInfo;
+        if (!this.showAnswers || !this.competition.practice || !ques) {
+            return;
+        }
+        if (ques.type === 2 && ques.question_choices?.length) {
+            ques.user_answer = ques.question_choices[0].text ?? '';
+        }
+    }
+
+    // The green reveal highlight only applies when the current input
+    // content matches an accepted answer for the question.
+    isRevealedCorrect() {
+        const ques = this.questionSelectedInfo;
+        if (
+            !this.showAnswers ||
+            !this.competition.practice ||
+            ques?.type !== 2
+        ) {
+            return false;
+        }
+        const answer = (ques.user_answer || '').trim();
+        return (
+            ques.question_choices?.some((choice) =>
+                ques.case_sensitive
+                    ? choice.text === answer
+                    : choice.text?.trim().toLowerCase() ===
+                      answer.toLowerCase(),
+            ) ?? false
+        );
+    }
+
+    toggleShowAnswers() {
+        this.showAnswers = !this.showAnswers;
+        this.onShowAnswersChange();
+    }
+
+    onShowAnswersChange() {
+        if (this.showAnswers) {
+            this.maybeRevealAnswer();
+            return;
+        }
+
+        // Turning the reveal off clears what it filled/selected; code and
+        // long-answer content is the participant's own and stays.
+        this.competition.questions?.forEach((ques) => {
+            if (ques.type === 1) {
+                ques.question_choices?.forEach(
+                    (choice) => (choice.selected = false),
+                );
+            } else if (ques.type === 2) {
+                ques.user_answer = '';
+            }
+        });
     }
 
     selectQuestion(index: number, updateUrl = true) {
@@ -864,6 +943,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
         }
 
         this.lastEditorContent();
+        this.maybeRevealAnswer();
 
         if (updateUrl) {
             this.router.navigate(['/compete/p', this.c_id], {
@@ -902,7 +982,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     }
 
     showChoiceAsSelected(choice: QuestionChoice) {
-        if (choice.is_correct) {
+        if (choice.selected) {
             return true;
         }
 
@@ -1074,7 +1154,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     handleChoiceSelection(choice: QuestionChoice) {
         let alreadySelected = this.alreadySelectedOptions();
 
-        if (!choice.is_correct) {
+        if (!choice.selected) {
             alreadySelected++;
         }
 
@@ -1087,7 +1167,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
             return;
         }
 
-        choice.is_correct = !choice.is_correct;
+        choice.selected = !choice.selected;
     }
 
     numOfWordsWritten(content: string) {

@@ -748,6 +748,13 @@ router.get(
                             question_choices: {
                                 orderBy: { position: 'asc' },
                             },
+                            question_verifications: {
+                                select: {
+                                    submission: true,
+                                    language: true,
+                                    success: true,
+                                },
+                            },
                             question_materials: {
                                 include: {
                                     material: {
@@ -875,6 +882,7 @@ router.get(
                             ques.case_sensitive = false;
                             ques.char_limit = null;
                             ques.question_choices = [];
+                            delete (ques as any).question_verifications;
                             ques.question_materials = [];
 
                             return ques;
@@ -882,20 +890,36 @@ router.get(
                     );
                 }
 
-                // Remove just sensitive info
+                // Remove just sensitive info. On practice contests the
+                // answers are intentionally left in the payload — correct
+                // choices, accepted fill answers and the verified solution
+                // are part of the practice experience.
+                const practice = competition.practice === true;
+
                 competition.questions.map((ques: QuestionInfo) => {
                     var correctCount = 0;
+
+                    const verification = (ques as any)
+                        .question_verifications?.[0];
+                    ques.question_verification =
+                        practice && verification?.success ? verification : null;
+                    delete (ques as any).question_verifications;
 
                     if (ques.type === config.questionTypes.mcq) {
                         ques?.question_choices?.map((choice) => {
                             if (choice.is_correct) {
                                 correctCount++;
                             }
-                            choice.is_correct = false;
+                            if (!practice) {
+                                choice.is_correct = false;
+                            }
                         });
 
                         ques.correct_count = correctCount;
-                    } else if (ques.type === config.questionTypes.fill) {
+                    } else if (
+                        ques.type === config.questionTypes.fill &&
+                        !practice
+                    ) {
                         ques.question_choices = [];
                     }
 

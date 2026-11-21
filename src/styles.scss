@@ -603,6 +603,48 @@ question-display {
         border-color: var(--cute-panel-border);
     }
 
+    &.time {
+        color: var(--dark-red);
+        background-color: var(--mild-red);
+        border-color: #dcadb6;
+    }
+
+    .chip-part {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .chip-sep {
+        width: 1px;
+        align-self: stretch;
+        background-color: var(--cute-panel-border);
+    }
+
+    .answers-toggle {
+        cursor: pointer;
+        user-select: none;
+        color: var(--gray);
+        .answers-label {
+            display: inline-block;
+            width: 9.5ch;
+            text-align: left;
+        }
+
+        fa-icon {
+            color: var(--gray);
+            transition: color 150ms;
+        }
+
+        &.on {
+            color: var(--darkgreen);
+
+            fa-icon {
+                color: var(--darkgreen);
+            }
+        }
+    }
+
     .chip-label {
         font-weight: 400;
         color: var(--gray);

@@ -563,6 +563,12 @@ textarea {
     width: calc(100% - 2rem);
 }
 
+input.answer-revealed {
+    outline: 2px solid var(--darkgreen);
+    outline-offset: 1px;
+    background-color: rgba(0, 100, 0, 0.06);
+}
+
 .long-answer-section {
     .words-written {
         color: var(--dark-red);
@@ -586,6 +592,12 @@ textarea {
             cursor: pointer;
             align-items: center;
             transition: transform 150ms;
+
+            &.correct-answer {
+                outline: 2px solid var(--darkgreen);
+                outline-offset: 2px;
+                background-color: rgba(0, 100, 0, 0.08);
+            }
 
             fa-icon {
                 opacity: 0.7;

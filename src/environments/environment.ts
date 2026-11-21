@@ -262,6 +262,11 @@ export interface QuestionInfo {
     user_answer?: string;
 
     question_choices?: QuestionChoice[];
+    question_verification?: {
+        submission: string;
+        language: HunterLanguage;
+        success: boolean;
+    } | null;
     question_materials?: QuestionMaterial[];
     material_ids?: number[];
     results?: result[];
@@ -321,6 +326,7 @@ export interface QuestionChoice {
     question_id: number;
     position: number;
     is_correct: boolean;
+    selected?: boolean;
     delete?: boolean;
 }
 

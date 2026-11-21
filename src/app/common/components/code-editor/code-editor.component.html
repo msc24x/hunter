@@ -11,6 +11,17 @@
     </div>
 
     <div
+        *ngIf="solutionAvailable"
+        matTooltip="View the verified solution for this question"
+        matTooltipPosition="above"
+        class="row editor-button"
+        (click)="viewSolution.emit()"
+    >
+        <fa-icon [icon]="eyeIcon" size="sm"></fa-icon>
+        Verified solution
+    </div>
+
+    <div
         *ngIf="false"
         matTooltip="Paste your last submitted code for this question into the editor"
         matTooltipPosition="above"

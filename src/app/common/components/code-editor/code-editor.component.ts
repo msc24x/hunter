@@ -11,6 +11,7 @@ import type * as ace from 'ace-builds';
 import { BehaviorSubject } from 'rxjs';
 import { ThemeService } from 'src/app/services/theme/theme.service';
 import { HunterLanguage, templates } from 'src/environments/environment';
+import { faEye } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
     selector: 'code-editor',
@@ -24,11 +25,14 @@ export class CodeEditorComponent implements OnInit, OnChanges {
     created_at = new Date().getTime();
 
     editorInitialized = new BehaviorSubject<boolean>(false);
+    eyeIcon = faEye;
 
     @Output() fetchLastSubmission = new EventEmitter<void>();
 
     @Input() editorClass: string = '';
     @Input() editable: boolean = true;
+    @Input() solutionAvailable: boolean = false;
+    @Output() viewSolution = new EventEmitter<void>();
     @Input() languageSelected: HunterLanguage = 'cpp';
     @Output() languageSelectedChange = new EventEmitter<HunterLanguage>();
 

@@ -25,6 +25,11 @@ export type QuestionInfo = {
     sol_code_file?: boolean;
     user_answer?: string;
     question_choices?: QuestionChoice[];
+    question_verification?: {
+        submission: string;
+        language: string;
+        success: boolean;
+    } | null;
     material_ids?: number[];
 };
 
