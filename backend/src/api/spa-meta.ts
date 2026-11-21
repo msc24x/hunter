@@ -127,7 +127,6 @@ async function getCompetitionMeta(id: number): Promise<PageMeta | null> {
                 description: true,
                 visibility: true,
                 deleted_at: true,
-                practice: true,
                 community_only: true,
                 community: { select: { status: true } },
             },
@@ -136,7 +135,6 @@ async function getCompetitionMeta(id: number): Promise<PageMeta | null> {
         const indexable =
             !!c &&
             !c.deleted_at &&
-            !c.practice &&
             c.visibility === 'PUBLIC' &&
             (!c.community_only || c.community?.status === 'APPROVED');
 
