@@ -108,14 +108,14 @@ export class ScoreboardService {
                 throw 'Question type not supported';
         }
 
-        client.results
-            .create({
+        try {
+            await client.results.create({
                 data: {
                     ...result_data,
                 },
-            })
-            .catch((err) => {
-                console.error(err);
             });
+        } catch (err) {
+            console.error(err);
+        }
     }
 }

@@ -237,7 +237,7 @@ function judgeCodeQuestion(req: Request, res: Response) {
                 );
 
                 if (!samples)
-                    scoreboardService.updateResult(
+                    await scoreboardService.updateResult(
                         user,
                         hunterExecutable,
                         resInfo,
@@ -320,7 +320,7 @@ function judgeMcqQuestion(req: Request, res: Response) {
                     },
                 },
             })
-            .then((existingResult) => {
+            .then(async (existingResult) => {
                 if (
                     existingResult &&
                     !existingResult.question.competitions.practice
@@ -340,7 +340,7 @@ function judgeMcqQuestion(req: Request, res: Response) {
                     success: success,
                 };
 
-                scoreboardService.updateResult(
+                await scoreboardService.updateResult(
                     user,
                     hunterExecutable,
                     resInfo,
@@ -412,7 +412,7 @@ function judgeFillQuestion(req: Request, res: Response) {
                         },
                     },
                 })
-                .then((existingResult) => {
+                .then(async (existingResult) => {
                     if (
                         existingResult &&
                         !existingResult.question.competitions.practice
@@ -432,7 +432,7 @@ function judgeFillQuestion(req: Request, res: Response) {
                         success: success,
                     };
 
-                    scoreboardService.updateResult(
+                    await scoreboardService.updateResult(
                         user,
                         hunterExecutable,
                         resInfo,
@@ -495,7 +495,7 @@ function judgeLongQuestion(req: Request, res: Response) {
                         },
                     },
                 })
-                .then((existingResult) => {
+                .then(async (existingResult) => {
                     if (existingResult && !question.competitions!.practice) {
                         Util.sendResponse(
                             res,
@@ -505,7 +505,7 @@ function judgeLongQuestion(req: Request, res: Response) {
                         return;
                     }
 
-                    scoreboardService.updateResult(
+                    await scoreboardService.updateResult(
                         user,
                         hunterExecutable,
                         {
