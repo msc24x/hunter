@@ -573,6 +573,52 @@ question-display {
     color: var(--cute-panel-color) !important;
 }
 
+// Compact pill for contextual stats/actions (e.g. app-bar action chips)
+.bar-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.85rem;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--text-black);
+    background-color: var(--white);
+    border-radius: 999px;
+    white-space: nowrap;
+    user-select: none;
+    cursor: default;
+    @include sweetBorder;
+
+    &.clickable {
+        cursor: pointer;
+
+        &:hover {
+            opacity: 0.8;
+        }
+    }
+
+    .chip-label {
+        font-weight: 400;
+        color: var(--gray);
+    }
+
+    .chip-bar {
+        display: inline-block;
+        width: 2.4rem;
+        height: 4px;
+        border-radius: 2px;
+        background-color: var(--border-color);
+        overflow: hidden;
+
+        .fill {
+            display: block;
+            height: 100%;
+            border-radius: 2px;
+            background-color: var(--darkgreen);
+        }
+    }
+}
+
 .glowing-thing {
     background: hsl(0, 0%, 100%) !important;
     padding: 16px 24px;

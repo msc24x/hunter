@@ -11,11 +11,18 @@ div.appBar {
     justify-items: center;
     align-items: center;
     margin-bottom: 1.5rem;
-    // position: sticky;
-    // top: 0;
-    // background-color: var(--body-bg);
-    // border-bottom: 1px dashed var(--border-color);
-    // z-index: 990;
+
+    &.sticky-bar {
+        position: sticky;
+        top: 0;
+        z-index: 990;
+        padding-bottom: 1.5rem;
+        background: linear-gradient(
+            to bottom,
+            var(--body-bg) 55%,
+            transparent 100%
+        );
+    }
 
     #logout_btn {
         background-color: var(--mild-red);
@@ -178,6 +185,20 @@ div.appBar {
                 }
             }
         }
+
+        &.has-actions ul {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 10px;
+
+            ::ng-deep a {
+                display: flex;
+                width: 100%;
+                box-sizing: border-box;
+                margin-block: 0.15rem;
+            }
+        }
     }
 
     #navBar {
@@ -206,6 +227,13 @@ div.appBar {
                 scale: 0.98;
             }
         }
+    }
+
+    .bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
     }
 
     .theme-toggle {

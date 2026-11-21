@@ -8,7 +8,7 @@
     Click here to follow on GitHub issues 🛠️</app-info-card
 > -->
 
-<div class="appBar">
+<div class="appBar" [ngClass]="{ 'sticky-bar': sticky }">
     <div id="app_title">
         <span
             id="app_title_full"
@@ -52,30 +52,36 @@
     <div id="navBarBtn" (click)="toggleNavBar()">
         <fa-icon [icon]="exploreIcon" size="2xl"></fa-icon>
         <!-- Explore -->
-        <div id="navBarCompact">
+        <div id="navBarCompact" [ngClass]="{ 'has-actions': !!actionsTpl }">
             <ul>
-                <a routerLink="/compete">Participate</a>
-                <a *ngIf="isAuthenticated" routerLink="/editor/workbench">
-                    <!-- <fa-icon [icon]="plusIcon"></fa-icon> -->
+                <ng-container
+                    *ngIf="actionsTpl; else defaultCompactNav"
+                    [ngTemplateOutlet]="actionsTpl"
+                ></ng-container>
+                <ng-template #defaultCompactNav>
+                    <a routerLink="/compete">Participate</a>
+                    <a *ngIf="isAuthenticated" routerLink="/editor/workbench">
+                        <!-- <fa-icon [icon]="plusIcon"></fa-icon> -->
 
-                    Create
-                </a>
-                <a *ngIf="isAuthenticated" routerLink="/u/{{ user.id }}"
-                    >Account</a
-                >
-                <a routerLink="/about">About</a>
-                <a
-                    *ngIf="isAuthenticated"
-                    id="logout_btn"
-                    (click)="sendLogoutRequest()"
-                    >Sign Out</a
-                >
+                        Create
+                    </a>
+                    <a *ngIf="isAuthenticated" routerLink="/u/{{ user.id }}"
+                        >Account</a
+                    >
+                    <a routerLink="/about">About</a>
+                    <a
+                        *ngIf="isAuthenticated"
+                        id="logout_btn"
+                        (click)="sendLogoutRequest()"
+                        >Sign Out</a
+                    >
+                </ng-template>
             </ul>
         </div>
     </div>
 
     <div id="navBar">
-        <ul>
+        <ul *ngIf="!actionsTpl">
             <a routerLink="/compete">Participate</a>
             <a *ngIf="isAuthenticated" routerLink="/editor/workbench">
                 <!-- <fa-icon [icon]="plusIcon"></fa-icon> -->
@@ -92,5 +98,8 @@
                 Sign Out
             </a>
         </ul>
+        <div class="bar-actions" *ngIf="actionsTpl">
+            <ng-container [ngTemplateOutlet]="actionsTpl"></ng-container>
+        </div>
     </div>
 </div>

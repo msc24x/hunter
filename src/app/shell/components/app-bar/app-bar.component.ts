@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, TemplateRef } from '@angular/core';
 import { UserInfo, environment } from 'src/environments/environment';
 import { AuthService } from '../../../services/auth/auth.service';
 import {
@@ -28,6 +28,10 @@ export class AppBarComponent implements OnInit {
     app_title = 'Hunter';
     @Input()
     app_title_s = 'H_';
+    @Input()
+    actionsTpl?: TemplateRef<any>;
+    @Input()
+    sticky = false;
 
     isAuthenticated: boolean = false;
     user: UserInfo = {

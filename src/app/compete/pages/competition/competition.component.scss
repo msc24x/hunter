@@ -699,45 +699,7 @@ textarea {
         }
     }
 
-    #duration_info {
-        border-radius: var(--r-sm);
-        padding: 10px;
-        padding-inline: 1rem;
-        text-align: start;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        float: right;
-        margin: 0.2rem;
-        color: var(--dark-red);
-        font-weight: 400;
-
-        .label {
-            font-size: var(--fs-body);
-        }
-
-        span {
-            font-family: monospace;
-            font-size: var(--fs-body-lg);
-            background: var(--mild-red);
-            border-radius: var(--r-sm);
-            padding: 0.3rem;
-            padding-inline: 0.5rem;
-            @include sweetBorder;
-
-            border-color: #dcadb6;
-        }
-    }
-
     @media screen and (max-width: 512px) {
-        #duration_info {
-            float: unset;
-            span {
-                width: 100% !important;
-                text-align: center;
-            }
-        }
-
         .startup-info {
             justify-content: center;
         }
