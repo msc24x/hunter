@@ -115,6 +115,110 @@
 </popup>
 
 <popup
+    id="progress_report_popup"
+    heading="Progress Report"
+    [hidden]="!progressReportP"
+    (closeEvent)="progressReportP = false"
+    [showControls]="false"
+    [wide]="false"
+>
+    <div class="progress-report" *ngIf="competition.questions?.length">
+        <div class="report-rail">
+            <div class="rail-group">
+                <div class="rail-label">Score</div>
+                <div class="rail-v big">{{ getTotalScore() }}</div>
+                <div class="rail-l">of {{ getMaxScore() }} points</div>
+                <div class="mini-bar">
+                    <div
+                        class="fill"
+                        [style.width.%]="
+                            getReportWidth(getTotalScore(), getMaxScore())
+                        "
+                    ></div>
+                </div>
+            </div>
+            <i class="rail-ahead" *ngIf="getAheadOf() !== null">
+                Ahead of {{ getAheadOf() }}%
+            </i>
+            <div class="rail-group">
+                <div class="rail-v">
+                    {{ questionsProgress.length }}/{{
+                        competition.questions?.length
+                    }}
+                </div>
+                <div class="rail-l">attempted</div>
+                <div class="mini-bar">
+                    <div
+                        class="fill"
+                        [style.width.%]="
+                            getReportWidth(
+                                questionsProgress.length,
+                                competition.questions?.length
+                            )
+                        "
+                    ></div>
+                </div>
+            </div>
+            <div class="rail-group">
+                <div class="rail-v accepted">
+                    {{ getAcceptedSolutions() }}/{{ questionsProgress.length }}
+                </div>
+                <div class="rail-l">accepted</div>
+                <div class="mini-bar">
+                    <div
+                        class="fill"
+                        [style.width.%]="
+                            getReportWidth(
+                                getAcceptedSolutions(),
+                                questionsProgress.length
+                            )
+                        "
+                    ></div>
+                </div>
+            </div>
+            <div
+                class="rail-note"
+                *ngIf="
+                    questionsProgress.length === competition.questions?.length
+                "
+            >
+                <fa-icon [icon]="tickIcon" size="sm"></fa-icon>
+                All questions attempted
+            </div>
+        </div>
+
+        <div class="report-list">
+            <div
+                *ngFor="let q of competition.questions; let i = index"
+                class="report-item"
+                (click)="selectReportQuestion(i)"
+            >
+                <fa-icon
+                    class="st-icon"
+                    [ngClass]="{
+                        accepted: getQuestionProgress(q.id)?.accepted,
+                    }"
+                    [icon]="getReportStatusIcon(q.id)"
+                ></fa-icon>
+                <span class="q-label">Q{{ i + 1 }}</span>
+                <span class="q-title">{{ q.title }}</span>
+                <ques-type-label
+                    class="q-type"
+                    [ques_type]="q.type"
+                    [no_label]="compactTypeLabels"
+                ></ques-type-label>
+                <span class="points">{{ getReportScoreText(q) }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="report-actions">
+        <button class="main sim" (click)="progressReportP = false">
+            Close
+        </button>
+    </div>
+</popup>
+
+<popup
     *ngIf="!isAuthenticated && !loading"
     [heading]="'Sign in to participate'"
     [hidden]="!showSignInP"
@@ -826,6 +930,18 @@
                 </div>
 
                 <div
+                    class="button"
+                    id="progress_report_btn"
+                    *ngIf="questionsProgress.length > 0"
+                    (click)="openProgressReport()"
+                    [matTooltipPosition]="'above'"
+                    [matTooltip]="'View your progress report'"
+                >
+                    <fa-icon [icon]="progressIcon"></fa-icon>
+                    &nbsp; Progress Report
+                </div>
+
+                <div
                     [matTooltip]="
                         !competition.practice &&
                         questionSelectedInfo.type !== 0 &&
@@ -1028,6 +1144,7 @@
             *ngIf="!competition.hidden_scoreboard"
             [competitionInfo]="competition"
             [competition_id]="c_id"
+            (metaChange)="scoresMeta = $event"
         ></scoreboard>
     </div>
 </div>

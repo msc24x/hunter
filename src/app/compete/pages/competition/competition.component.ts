@@ -18,6 +18,7 @@ import {
     QuestionInfo,
     resCode,
     result,
+    ScoresMeta,
     UserInfo,
     environment,
     QuestionChoice,
@@ -32,6 +33,7 @@ import {
     faCheckCircle,
     faChevronDown,
     faChevronUp,
+    faCircleHalfStroke,
     faClipboardList,
     faCloud,
     faCodeMerge,
@@ -77,6 +79,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     reportIcon = faBug;
     tickIcon = faCheckCircle;
     circleIcon = faCircle;
+    halfIcon = faCircleHalfStroke;
     clockIcon = faClock;
     practiceIcon = faRepeat;
     ticketIcon = faTicket;
@@ -110,6 +113,8 @@ export class CompetitionComponent implements OnInit, OnDestroy {
     detailsExpanded = false;
     showSignInP = false;
     resetAttemptsP = false;
+    progressReportP = false;
+    scoresMeta: ScoresMeta = null;
     isHostUser = false;
 
     evaluationChangeOccurred = false;
@@ -427,7 +432,12 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                         this.evaluationChangeOccurred =
                             !this.evaluationChangeOccurred;
 
-                        this.subscriptions.push(this.fetchProgress());
+                        const attemptedBefore = this.questionsProgress.length;
+                        this.subscriptions.push(
+                            this.fetchProgress(() =>
+                                this.maybeShowProgressReport(attemptedBefore),
+                            ),
+                        );
                     },
 
                     error: (err) => {
@@ -506,7 +516,12 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                         this.evaluationChangeOccurred =
                             !this.evaluationChangeOccurred;
 
-                        this.subscriptions.push(this.fetchProgress());
+                        const attemptedBefore = this.questionsProgress.length;
+                        this.subscriptions.push(
+                            this.fetchProgress(() =>
+                                this.maybeShowProgressReport(attemptedBefore),
+                            ),
+                        );
                     },
 
                     error: (err) => {
@@ -729,7 +744,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
         this.subscriptions.push(...dataSubscriptions);
     }
 
-    fetchProgress() {
+    fetchProgress(onDone?: () => void) {
         this.loading++;
 
         return this.scoresDataService
@@ -739,11 +754,85 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                     this.loading--;
 
                     this.questionsProgress = res.body || [];
+                    onDone?.();
                 },
                 error: () => {
                     this.loading--;
                 },
             });
+    }
+
+    maybeShowProgressReport(attemptedBefore: number) {
+        const total = this.competition.questions?.length || 0;
+
+        if (
+            total > 0 &&
+            attemptedBefore < total &&
+            this.questionsProgress.length >= total
+        ) {
+            this.progressReportP = true;
+        }
+    }
+
+    openProgressReport() {
+        this.subscriptions.push(
+            this.fetchProgress(() => {
+                this.progressReportP = true;
+            }),
+        );
+    }
+
+    selectReportQuestion(index: number) {
+        this.progressReportP = false;
+        this.selectQuestion(index);
+    }
+
+    getQuestionProgress(question_id: number) {
+        return this.questionsProgress.find(
+            (qp) => qp.question_id === question_id,
+        );
+    }
+
+    getMaxScore() {
+        return (
+            this.competition.questions?.reduce(
+                (total, q) => total + (q.points || 0),
+                0,
+            ) || 0
+        );
+    }
+
+    getReportWidth(value: number, max?: number) {
+        if (!max) {
+            return 0;
+        }
+        return Math.max(0, Math.min(100, (value / max) * 100));
+    }
+
+    getAheadOf() {
+        const total = this.scoresMeta?.total;
+        const rank = this.scoresMeta?.user_details?.user_rank;
+        if (!total || !rank) {
+            return null;
+        }
+        return Math.round(((1 + total - rank) / total) * 100);
+    }
+
+    getReportStatusIcon(question_id: number) {
+        const qp = this.getQuestionProgress(question_id);
+        if (!qp) {
+            return this.circleIcon;
+        }
+        return qp.accepted ? this.tickIcon : this.halfIcon;
+    }
+
+    getReportScoreText(question: QuestionInfo) {
+        const qp = this.getQuestionProgress(question.id);
+        return `${qp ? qp.total : '—'}/${question.points}`;
+    }
+
+    get compactTypeLabels() {
+        return window.innerWidth <= 720;
     }
 
     selectQuestion(index: number, updateUrl = true) {
