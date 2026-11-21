@@ -174,6 +174,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
             this.route.snapshot.paramMap.get('competition_id') || '',
         );
 
+        const fragIdx = parseInt(this.route.snapshot.fragment || '');
         const idQues = parseInt(
             this.route.snapshot.paramMap.get('ques_id') || '',
         );
@@ -182,7 +183,9 @@ export class CompetitionComponent implements OnInit, OnDestroy {
             this.c_id = idParam;
         }
 
-        if (idQues) {
+        if (!Number.isNaN(fragIdx)) {
+            this.q_idx = fragIdx;
+        } else if (idQues) {
             this.q_idx = idQues;
         }
 
@@ -728,7 +731,7 @@ export class CompetitionComponent implements OnInit, OnDestroy {
                         }
 
                         if (this.competition.questions) {
-                            this.selectQuestion(this.q_idx, false);
+                            this.selectQuestion(this.q_idx);
                         }
                     },
                     error: (err) => {
@@ -851,7 +854,8 @@ export class CompetitionComponent implements OnInit, OnDestroy {
         this.lastEditorContent();
 
         if (updateUrl) {
-            this.router.navigate(['/compete/p', this.c_id, index], {
+            this.router.navigate(['/compete/p', this.c_id], {
+                fragment: index > 0 ? `${index}` : undefined,
                 replaceUrl: true,
             });
         }
