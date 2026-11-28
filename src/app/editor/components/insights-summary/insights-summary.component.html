@@ -1,0 +1,511 @@
+<spinner *ngIf="loading && !insights"></spinner>
+
+<manual-error *ngIf="loadError" [message]="loadError"></manual-error>
+
+<section
+    class="insights-summary"
+    *ngIf="insights as data"
+    aria-labelledby="aggregate-insights-heading"
+>
+    <div class="summary-heading">
+        <div>
+            <h2 id="aggregate-insights-heading">
+                <fa-icon [icon]="chartIcon"></fa-icon>
+                Aggregate insights
+            </h2>
+            <p class="info-like">
+                Response and performance summaries across participants. These
+                metrics do not identify individual hunters.
+            </p>
+        </div>
+
+        <button
+            type="button"
+            class="main sim refresh-button"
+            (click)="fetchInsights()"
+            [disabled]="loading"
+        >
+            <fa-icon [icon]="refreshIcon" [spin]="loading"></fa-icon>
+            {{ loading ? "Refreshing" : "Refresh" }}
+        </button>
+    </div>
+
+    <div class="generated-at info-like">
+        Updated {{ data.generated_at | date: "medium" }}
+    </div>
+
+    <div class="top-insights-grid">
+        <div class="overview-grid">
+            <!-- Hidden for now: contest starts are less useful than actual participation.
+        <article class="metric-card tone-blue">
+            <fa-icon class="metric-icon" [icon]="startIcon" aria-hidden="true"></fa-icon>
+            <span>Contest starts</span>
+            <strong>{{ data.overview.started_count }}</strong>
+            <small>tracked participant sessions</small>
+        </article>
+        -->
+
+            <article class="metric-card tone-purple">
+                <fa-icon
+                    class="metric-icon"
+                    [icon]="participantsIcon"
+                    aria-hidden="true"
+                ></fa-icon>
+                <span>Participants</span>
+                <strong>{{ data.overview.participant_count }}</strong>
+                <small>with at least one submission</small>
+            </article>
+
+            <article class="metric-card tone-green">
+                <fa-icon
+                    class="metric-icon"
+                    [icon]="submissionsIcon"
+                    aria-hidden="true"
+                ></fa-icon>
+                <span>Submissions</span>
+                <strong>{{ data.overview.submission_count }}</strong>
+                <small>total across all questions</small>
+            </article>
+
+            <article class="metric-card tone-deep-blue">
+                <fa-icon
+                    class="metric-icon"
+                    [icon]="scoreIcon"
+                    aria-hidden="true"
+                ></fa-icon>
+                <span>Average score</span>
+                <strong>{{ data.overview.average_final_score }}</strong>
+                <small>
+                    median {{ data.overview.median_final_score }} pts per
+                    participant
+                </small>
+            </article>
+
+            <article class="metric-card tone-red">
+                <fa-icon
+                    class="metric-icon"
+                    [icon]="evaluationsIcon"
+                    aria-hidden="true"
+                ></fa-icon>
+                <span>Pending evals</span>
+                <strong>{{ data.overview.pending_evaluations }}</strong>
+                <small>manual grading workload</small>
+            </article>
+        </div>
+
+        <article
+            class="distribution-card"
+            *ngIf="data.overview.score_distribution.length"
+        >
+            <div class="distribution-intro">
+                <div class="distribution-icon" aria-hidden="true">
+                    <fa-icon [icon]="distributionIcon"></fa-icon>
+                </div>
+                <div class="card-heading">
+                    <h3>Final score distribution</h3>
+                    <p class="info-like">
+                        Participants grouped by total awarded points. Hunters
+                        who never submitted are not included.
+                    </p>
+                </div>
+            </div>
+
+            <dl class="distribution-highlights">
+                <div>
+                    <dt>Median</dt>
+                    <dd>{{ data.overview.median_final_score }} pts</dd>
+                </div>
+                <div>
+                    <dt>Average</dt>
+                    <dd>{{ data.overview.average_final_score }} pts</dd>
+                </div>
+                <div>
+                    <dt>Participants</dt>
+                    <dd>{{ data.overview.participant_count }}</dd>
+                </div>
+                <div>
+                    <dt>Most common</dt>
+                    <dd>
+                        {{ topScoreRange(data.overview.score_distribution) }}
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="score-line-chart">
+                <ul class="visually-hidden">
+                    <li *ngFor="let bucket of data.overview.score_distribution">
+                        {{ bucket.label }}: {{ bucket.count }} participants ({{
+                            participantShare(bucket.count) | percent: "1.0-0"
+                        }})
+                    </li>
+                </ul>
+
+                <ng-container
+                    *ngIf="
+                        scoreChartPoints(
+                            data.overview.score_distribution
+                        ) as chartPoints
+                    "
+                >
+                    <svg
+                        viewBox="0 0 640 190"
+                        preserveAspectRatio="xMidYMid meet"
+                        role="img"
+                        aria-labelledby="score-chart-title score-chart-description"
+                    >
+                        <title id="score-chart-title">
+                            Final score distribution
+                        </title>
+                        <desc id="score-chart-description">
+                            Line chart showing how many participants fall into
+                            each final score range.
+                        </desc>
+
+                        <defs>
+                            <linearGradient
+                                id="scoreDistributionLine"
+                                x1="0"
+                                y1="0"
+                                x2="1"
+                                y2="0"
+                            >
+                                <stop
+                                    class="line-stop-start"
+                                    offset="0%"
+                                ></stop>
+                                <stop
+                                    class="line-stop-end"
+                                    offset="100%"
+                                ></stop>
+                            </linearGradient>
+                            <linearGradient
+                                id="scoreDistributionArea"
+                                x1="0"
+                                y1="0"
+                                x2="0"
+                                y2="1"
+                            >
+                                <stop
+                                    class="area-stop-start"
+                                    offset="0%"
+                                ></stop>
+                                <stop
+                                    class="area-stop-end"
+                                    offset="100%"
+                                ></stop>
+                            </linearGradient>
+                        </defs>
+
+                        <line
+                            *ngFor="let ratio of scoreGridRatios"
+                            class="chart-grid-line"
+                            x1="34"
+                            x2="606"
+                            [attr.y1]="scoreGridY(ratio)"
+                            [attr.y2]="scoreGridY(ratio)"
+                        ></line>
+
+                        <line
+                            class="chart-baseline"
+                            x1="34"
+                            x2="606"
+                            y1="148"
+                            y2="148"
+                        ></line>
+                        <path
+                            class="chart-area"
+                            [attr.d]="scoreChartAreaPath(chartPoints)"
+                        ></path>
+                        <path
+                            class="chart-line"
+                            [attr.d]="scoreChartLinePath(chartPoints)"
+                        ></path>
+
+                        <g *ngFor="let point of chartPoints">
+                            <circle
+                                class="chart-point"
+                                [attr.cx]="point.x"
+                                [attr.cy]="point.y"
+                                r="4.5"
+                            >
+                                <title>
+                                    {{ point.label }}:
+                                    {{ point.count }} participants
+                                </title>
+                            </circle>
+                            <text
+                                class="chart-value"
+                                [attr.x]="point.x"
+                                [attr.y]="point.y - 10"
+                                text-anchor="middle"
+                            >
+                                {{ point.count }}
+                            </text>
+                            <text
+                                class="chart-axis-label"
+                                [attr.x]="point.x"
+                                y="176"
+                                text-anchor="middle"
+                            >
+                                {{ shortScoreLabel(point.label) }}
+                            </text>
+                        </g>
+                    </svg>
+                </ng-container>
+            </div>
+        </article>
+    </div>
+
+    <div class="question-section-heading">
+        <div>
+            <h3>Question insights</h3>
+            <p class="info-like">
+                Per-question aggregates. Repeated practice attempts are counted
+                separately, while participant rates count each hunter once.
+            </p>
+        </div>
+    </div>
+
+    <div class="empty-insights" *ngIf="data.overview.submission_count === 0">
+        <h4>No participant responses yet</h4>
+        <p class="info-like">
+            Aggregate answer and performance summaries will appear here after
+            participants start submitting.
+        </p>
+    </div>
+
+    <div class="question-grid" *ngIf="data.overview.submission_count > 0">
+        <article
+            class="question-card"
+            [class.clickable]="question.participant_count > 0"
+            [attr.role]="question.participant_count > 0 ? 'button' : null"
+            [attr.tabindex]="question.participant_count > 0 ? 0 : null"
+            [attr.aria-label]="
+                question.participant_count > 0
+                    ? 'Inspect individual responses for question ' +
+                      (questionIndex + 1)
+                    : null
+            "
+            matTooltip="Inspect individual responses"
+            [matTooltipDisabled]="question.participant_count === 0"
+            (click)="activateQuestion(question)"
+            (keydown.enter)="activateQuestion(question, $event)"
+            (keydown.space)="activateQuestion(question, $event)"
+            *ngFor="
+                let question of data.questions;
+                let questionIndex = index;
+                trackBy: trackByQuestion
+            "
+        >
+            <div class="question-card-header">
+                <div class="question-title">
+                    <h4>Q{{ questionIndex + 1 }}. {{ question.title }}</h4>
+                </div>
+                <ques-type-label [ques_type]="question.type"></ques-type-label>
+            </div>
+
+            <ng-container
+                *ngIf="question.participant_count > 0; else noAttempts"
+            >
+                <div class="stat-chips">
+                    <span>
+                        <b>{{ question.participant_count }}</b>
+                        participants
+                    </span>
+                    <span *ngIf="question.average_attempts_per_participant > 1">
+                        <b>{{ question.submission_count }}</b>
+                        submissions
+                    </span>
+                    <span>
+                        <b>{{ question.average_attempts_per_participant }}</b>
+                        attempts / participant
+                    </span>
+                </div>
+
+                <dl class="question-metrics">
+                    <div>
+                        <dt>Attempt rate</dt>
+                        <dd>{{ question.attempt_rate | percent: "1.0-0" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Average score</dt>
+                        <dd>
+                            {{ question.average_score_per_participant }} pts
+                        </dd>
+                    </div>
+                    <ng-container *ngIf="question.type !== questionTypes.long">
+                        <div>
+                            <dt>Participant success</dt>
+                            <dd>
+                                {{
+                                    question.participant_success_rate
+                                        | percent: "1.0-0"
+                                }}
+                            </dd>
+                        </div>
+                        <div
+                            *ngIf="
+                                question.average_attempts_per_participant > 1
+                            "
+                        >
+                            <dt>First-try success</dt>
+                            <dd>
+                                {{
+                                    question.first_try_success_rate
+                                        | percent: "1.0-0"
+                                }}
+                            </dd>
+                        </div>
+                    </ng-container>
+                    <div *ngIf="question.pending_evaluations > 0">
+                        <dt>Pending evaluations</dt>
+                        <dd>{{ question.pending_evaluations }}</dd>
+                    </div>
+                </dl>
+
+                <div class="type-breakdown" *ngIf="question.mcq as mcq">
+                    <h5>Choice distribution</h5>
+                    <p class="info-like">
+                        Distinct participants who selected each choice at least
+                        once.
+                    </p>
+
+                    <div
+                        class="breakdown-row"
+                        *ngFor="let choice of mcq.choices"
+                    >
+                        <div class="breakdown-label">
+                            <span class="choice-text">{{ choice.text }}</span>
+                            <span
+                                class="correct-badge"
+                                *ngIf="choice.is_correct"
+                            >
+                                <fa-icon [icon]="checkIcon"></fa-icon>
+                                Correct
+                            </span>
+                        </div>
+                        <div class="bar-track" aria-hidden="true">
+                            <div
+                                class="bar-fill"
+                                [class.correct]="choice.is_correct"
+                                [style.width.%]="
+                                    barWidth(
+                                        choice.distinct_user_count,
+                                        maxDistinctUserCount(mcq.choices)
+                                    )
+                                "
+                            ></div>
+                        </div>
+                        <div class="breakdown-count">
+                            <b>{{ choice.distinct_user_count }}</b>
+                            <span>
+                                ({{
+                                    choice.distinct_user_percentage
+                                        | percent: "1.0-0"
+                                }})
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="type-breakdown" *ngIf="question.fill as fill">
+                    <h5>Common answers</h5>
+                    <p class="info-like">
+                        Answers are trimmed and grouped using the question's
+                        case sensitivity setting.
+                    </p>
+
+                    <p class="info-like" *ngIf="!fill.top_answers.length">
+                        No non-blank answers yet.
+                    </p>
+
+                    <div
+                        class="answer-row"
+                        *ngFor="let answer of fill.top_answers"
+                    >
+                        <div class="answer-text">
+                            {{ answer.answer }}
+                            <span
+                                class="correct-badge"
+                                *ngIf="answer.is_correct"
+                            >
+                                <fa-icon [icon]="checkIcon"></fa-icon>
+                                Correct
+                            </span>
+                        </div>
+                        <div class="answer-count">
+                            <b>{{ answer.distinct_user_count }}</b>
+                            participants · {{ answer.count }} submissions
+                        </div>
+                    </div>
+
+                    <p
+                        class="info-like"
+                        *ngIf="fill.other_submission_count > 0"
+                    >
+                        {{ fill.other_submission_count }} additional
+                        submission(s) are grouped as other answers.
+                    </p>
+                </div>
+
+                <div class="type-breakdown" *ngIf="question.code as code">
+                    <h5>Language usage</h5>
+                    <div
+                        class="breakdown-row"
+                        *ngFor="let language of code.languages"
+                    >
+                        <div class="breakdown-label mono">
+                            {{ language.language }}
+                        </div>
+                        <div class="bar-track" aria-hidden="true">
+                            <div
+                                class="bar-fill"
+                                [style.width.%]="
+                                    barWidth(
+                                        language.count,
+                                        maxCount(code.languages)
+                                    )
+                                "
+                            ></div>
+                        </div>
+                        <div class="breakdown-count">
+                            <b>{{ language.count }}</b>
+                            <span>
+                                submissions · {{ language.distinct_user_count }}
+                                participants
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="type-breakdown long-breakdown"
+                    *ngIf="question.long as long"
+                >
+                    <h5>Manual evaluation</h5>
+                    <div class="long-stats">
+                        <span>
+                            <b>{{ long.pending_count }}</b>
+                            pending
+                        </span>
+                        <span>
+                            <b>{{ long.evaluated_count }}</b>
+                            evaluated
+                        </span>
+                        <span *ngIf="long.evaluated_count > 0">
+                            <b>{{ long.average_evaluated_score }}</b>
+                            average evaluated pts
+                        </span>
+                    </div>
+                </div>
+            </ng-container>
+
+            <ng-template #noAttempts>
+                <p class="info-like no-attempts">
+                    No attempts yet. Question-level insights will appear after
+                    participants submit responses.
+                </p>
+            </ng-template>
+        </article>
+    </div>
+</section>

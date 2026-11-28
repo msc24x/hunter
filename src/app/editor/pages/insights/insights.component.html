@@ -15,28 +15,20 @@
 <spinner *ngIf="!competitionInfo?.id"></spinner>
 
 <div class="page" *ngIf="user && competitionInfo">
-    <div class="page-bar">
-        <div class="options">
-            <div
-                class="option"
-                routerLink="/editor/{{ competitionInfo.id }}"
-                matTooltip="Open Editor page"
-            >
-                <fa-icon [icon]="editorIcon"></fa-icon> Editor
-                <fa-icon [icon]="linkIcon" size="2xs"></fa-icon>
-            </div>
-            <div
-                *ngFor="let option of panels; let i = index"
-                class="option"
-                [ngClass]="i === currentPanel ? 'selected' : ''"
-                (click)="selectPanel(i)"
-            >
-                <fa-icon [icon]="option.icon"></fa-icon> {{ option.title }}
-            </div>
-        </div>
-    </div>
+    <contest-host-nav
+        [competitionId]="competitionInfo.id"
+        [active]="panels[currentPanel].key"
+    ></contest-host-nav>
 
     <div class="page-content" [hidden]="currentPanel !== 0">
+        <insights-summary
+            *ngIf="competitionInfo.id"
+            [competitionId]="competitionInfo.id"
+            (inspectQuestion)="inspectQuestion($event)"
+        ></insights-summary>
+    </div>
+
+    <div class="page-content" [hidden]="currentPanel !== 1">
         <h2 class="insights-title">
             <fa-icon [icon]="panels[currentPanel].icon"></fa-icon>
             {{ panels[currentPanel].title }}
@@ -53,17 +45,24 @@
             </a>
         </h2>
 
+        <div id="individual-results" class="individual-results-heading">
+            <h3>Individual results</h3>
+            <p class="info-like">
+                Participant-level scores and response details are shown below.
+                Use the question filter to inspect individual submissions.
+            </p>
+        </div>
+
         <scoreboard
             *ngIf="competitionInfo.id"
             [competition_id]="competitionInfo.id"
             [competitionInfo]="competitionInfo"
             [question_list]="true"
-            (metaChange)="scoreMeta = $event"
             [(questionSelected)]="questionSelected"
         ></scoreboard>
     </div>
 
-    <div class="page-content evaluations-panel" [hidden]="currentPanel !== 1">
+    <div class="page-content evaluations-panel" [hidden]="currentPanel !== 2">
         <h2 class="insights-title">
             <fa-icon [icon]="panels[currentPanel].icon"></fa-icon>
             {{ panels[currentPanel].title }}

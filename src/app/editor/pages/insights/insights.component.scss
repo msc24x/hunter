@@ -2,40 +2,9 @@
 @use "../../../../assets/colors";
 @use "../../../../assets/mixins" as *;
 
-.options {
-    border-radius: var(--r-md);
-    display: flex;
-    display: flex;
-    justify-content: center;
-
-    .option {
-        font-size: var(--fs-h3);
-        border-radius: var(--r-md);
-        padding: 1rem;
-        margin: 0.5rem;
-        opacity: 0.8;
-        cursor: pointer;
-        background-color: var(--whitesmoke);
-        transition: transform 200ms;
-
-        @include sweetBorder;
-
-        fa-icon {
-            margin-right: 0.3rem;
-            opacity: 0.8;
-        }
-
-        &:hover {
-            opacity: 1;
-        }
-
-        &.selected {
-            opacity: 1;
-            font-weight: 500;
-            background-color: var(--white);
-            transform: translateY(-0.1rem);
-        }
-    }
+.page {
+    max-width: 1440px;
+    margin-inline: auto;
 }
 
 .insights-header {
@@ -163,5 +132,17 @@
             text-align: center;
             margin: 3rem;
         }
+    }
+}
+
+.individual-results-heading {
+    margin: 1.6rem 0 0.8rem;
+
+    h3 {
+        margin: 0 0 0.25rem;
+    }
+
+    p {
+        margin: 0;
     }
 }

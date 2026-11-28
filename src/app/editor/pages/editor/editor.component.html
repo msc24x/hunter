@@ -3,22 +3,6 @@
 <app-loading *ngIf="loading"></app-loading>
 
 <popup
-    id="competition-insights"
-    heading="Insights"
-    [showControls]="false"
-    [destructive]="false"
-    (closeEvent)="showPopup(false, 'competition-insights')"
->
-    <scoreboard
-        *ngIf="competitionInfo.id"
-        [competition_id]="competitionInfo.id"
-        [competitionInfo]="competitionInfo"
-        [question_list]="true"
-        (metaChange)="scoreMeta = $event"
-    ></scoreboard>
-</popup>
-
-<popup
     id="code-tester"
     (closeEvent)="showPopup(false, 'code-tester')"
     heading="Verify Participation"
@@ -453,6 +437,12 @@
 
 <spinner *ngIf="!competitionInfo.id"></spinner>
 
+<contest-host-nav
+    *ngIf="competitionInfo.id"
+    [competitionId]="competitionInfo.id"
+    active="editor"
+></contest-host-nav>
+
 <div class="page-section" *ngIf="competitionInfo.id">
     <div class="section-side">
         <h2>Meta</h2>
@@ -701,40 +691,6 @@
                 [ngTemplateOutlet]="timeLimitTmpl"
                 *ngIf="!competitionInfo.practice"
             ></ng-outlet>
-        </div>
-
-        <div class="meta-section">
-            <h3>Insights</h3>
-
-            <div
-                class="text-area insight-details cute-panel"
-                routerLink="/editor/{{ competitionInfo.id }}/data/insights"
-                (click)="showPopup(true, 'competition-insights')"
-                *ngIf="scoreMeta"
-            >
-                <fa-icon
-                    [icon]="magicIcon"
-                    size="lg"
-                    [animation]="'fade'"
-                ></fa-icon>
-                <span>
-                    Insights & evaluations of <br />
-                    <b>{{ scoreMeta.total }} hunters</b>, who took part in your
-                    contest!
-                </span>
-            </div>
-
-            <br />
-
-            <a
-                class="text-area view-participation cute-panel"
-                routerLink="/compete/p/{{ competitionInfo.id }}"
-                (click)="showPopup(true, 'competition-insights')"
-                *ngIf="scoreMeta"
-            >
-                <fa-icon [icon]="viewIcon" size="lg"></fa-icon>
-                <span> View participation page for your contest </span>
-            </a>
         </div>
 
         <div class="meta-section" *ngIf="ownedCommunities.length">

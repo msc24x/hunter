@@ -148,6 +148,84 @@ export type ScoresMeta = {
     user_details: result | undefined;
 } | null;
 
+export type ContestInsightsScoreDistributionBucket = {
+    label: string;
+    count: number;
+};
+
+export type ContestInsightsQuestion = {
+    id: number;
+    title: string;
+    type: number;
+    position: number;
+    points: number;
+    neg_points: number;
+    participant_count: number;
+    submission_count: number;
+    attempt_rate: number;
+    accepted_submission_count: number;
+    rejected_submission_count: number;
+    successful_participant_count: number;
+    participant_success_rate: number;
+    first_try_success_rate: number;
+    average_attempts_per_participant: number;
+    average_score_per_participant: number;
+    positive_result_count: number;
+    negative_result_count: number;
+    zero_result_count: number;
+    pending_evaluations: number;
+    mcq?: {
+        choices: Array<{
+            id: number;
+            text: string;
+            is_correct: boolean;
+            selection_count: number;
+            distinct_user_count: number;
+            distinct_user_percentage: number;
+        }>;
+    };
+    fill?: {
+        top_answers: Array<{
+            answer: string;
+            count: number;
+            distinct_user_count: number;
+            is_correct: boolean;
+        }>;
+        other_submission_count: number;
+    };
+    code?: {
+        languages: Array<{
+            language: string;
+            count: number;
+            distinct_user_count: number;
+        }>;
+    };
+    long?: {
+        evaluated_count: number;
+        pending_count: number;
+        average_evaluated_score: number;
+    };
+};
+
+export type ContestInsights = {
+    generated_at: string;
+    overview: {
+        started_count: number;
+        participant_count: number;
+        submission_count: number;
+        attempted_all_questions_count: number;
+        completion_rate: number;
+        average_questions_attempted: number;
+        average_final_score: number;
+        median_final_score: number;
+        pending_evaluations: number;
+        first_submission_at: string | null;
+        last_submission_at: string | null;
+        score_distribution: ContestInsightsScoreDistributionBucket[];
+    };
+    questions: ContestInsightsQuestion[];
+};
+
 export type LeaderboardData = {
     meta: { total: number };
     rows: Array<result>;
@@ -190,6 +268,7 @@ export const apiEndpoints = {
     evaluationsAll: environment.apiUrl + '/competitions/{0}/evaluations',
     evaluations: environment.apiUrl + '/competitions/{0}/evaluations/{1}',
     resultsAll: environment.apiUrl + '/competitions/{0}/results',
+    insights: environment.apiUrl + '/competitions/{0}/insights',
     progress: environment.apiUrl + '/competitions/{0}/progress',
     leaderboard: environment.apiUrl + '/leaderboard',
     submission: environment.apiUrl + '/submission/',

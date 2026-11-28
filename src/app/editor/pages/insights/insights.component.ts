@@ -1,14 +1,12 @@
-import { DatePipe, Location } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faClock, faLightbulb } from '@fortawesome/free-regular-svg-icons';
 import {
-    faArrowUpRightFromSquare,
     faBolt,
     faCheckDouble,
-    faCube,
     faFileCsv,
     faRankingStar,
     faUserPen,
@@ -21,7 +19,6 @@ import {
     CompetitionInfo,
     QuestionInfo,
     result,
-    ScoresMeta,
     UserInfo,
 } from 'src/environments/environment';
 
@@ -32,9 +29,7 @@ import {
 })
 export class InsightsComponent {
     rankIcon = faRankingStar;
-    editorIcon = faCube;
     InsightsIcon = faWandMagicSparkles;
-    linkIcon = faArrowUpRightFromSquare;
     evalIcon = faUserPen;
     fileIcon = faFileCsv;
     clockIcon = faClock;
@@ -42,17 +37,16 @@ export class InsightsComponent {
     bulbIcon = faLightbulb;
     boltIcon = faBolt;
     competition_id: number = -1;
-    scoreMeta: ScoresMeta = null;
-
     loading = false;
 
     isAuthenticated: boolean = false;
     user = {} as UserInfo;
 
     panels = [
-        { title: 'Insights', icon: this.InsightsIcon },
-        { title: 'Evaluations', icon: this.evalIcon },
-    ];
+        { key: 'insights', title: 'Insights', icon: this.InsightsIcon },
+        { key: 'scoreboard', title: 'Scoreboard', icon: this.rankIcon },
+        { key: 'evaluations', title: 'Evaluations', icon: this.evalIcon },
+    ] as const;
 
     currentPanel = 0;
 
@@ -79,8 +73,7 @@ export class InsightsComponent {
         private scoresData: ScoresDataService,
         private datePipe: DatePipe,
         private titleService: Title,
-        private snackBar: MatSnackBar,
-        private location: Location
+        private snackBar: MatSnackBar
     ) {
         titleService.setTitle('Build - Hunter');
 
@@ -104,6 +97,12 @@ export class InsightsComponent {
 
     ngOnInit(): void {
         window.scroll(0, 0);
+
+        this.activatedRoute.paramMap.subscribe((params) => {
+            if (this.competitionInfo?.id) {
+                this.applyRouteTab(params.get('tab'));
+            }
+        });
 
         if (!this.isAuthenticated) {
             this.loading = true;
@@ -142,25 +141,30 @@ export class InsightsComponent {
                         return;
                     }
 
-                    const tab =
-                        this.activatedRoute.snapshot.paramMap.get('tab');
-                    var tabName = '';
-
-                    if (tab === 'insights') {
-                        tabName = 'Scoreboard';
-                        this.selectPanel(0);
-                    } else if (tab === 'evaluations') {
-                        tabName = 'Evaluations';
-                        this.selectPanel(1);
-                    }
-
-                    this.titleService.setTitle(
-                        `${tabName} - ${
-                            this.competitionInfo.title || 'Competition'
-                        }`
+                    this.applyRouteTab(
+                        this.activatedRoute.snapshot.paramMap.get('tab')
                     );
                 }
             });
+    }
+
+    private applyRouteTab(tab: string | null) {
+        const panelIndex = this.panels.findIndex((panel) => panel.key === tab);
+
+        if (panelIndex < 0) {
+            this.router.navigate(
+                ['/editor', this.competitionInfo.id, 'data', 'insights'],
+                { replaceUrl: true }
+            );
+            return;
+        }
+
+        this.selectPanel(panelIndex);
+        this.titleService.setTitle(
+            `${this.panels[panelIndex].title} - ${
+                this.competitionInfo.title || 'Competition'
+            }`
+        );
     }
 
     getSelectedQues(): QuestionInfo | null {
@@ -171,21 +175,39 @@ export class InsightsComponent {
         return this.competitionInfo.questions?.[this.questionSelected] || null;
     }
 
+    inspectQuestion(questionId: number) {
+        const questionIndex =
+            this.competitionInfo.questions?.findIndex(
+                (question) => question.id === questionId,
+            ) ?? -1;
+
+        if (questionIndex < 0) return;
+
+        this.questionSelected = questionIndex;
+        this.router
+            .navigate([
+                '/editor',
+                this.competitionInfo.id,
+                'data',
+                'scoreboard',
+            ])
+            .then(() => {
+                setTimeout(() => {
+                    document
+                        .getElementById('individual-results')
+                        ?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                        });
+                });
+            });
+    }
+
     selectPanel(index: number) {
         this.currentPanel = index;
 
-        if (this.currentPanel === 1) {
+        if (this.currentPanel === 2) {
             this.fetchEvaluations();
-        }
-
-        if (this.currentPanel === 0) {
-            this.location.replaceState(
-                `/editor/${this.competitionInfo.id}/data/insights`
-            );
-        } else if (this.currentPanel === 1) {
-            this.location.replaceState(
-                `/editor/${this.competitionInfo.id}/data/evaluations`
-            );
         }
     }
 

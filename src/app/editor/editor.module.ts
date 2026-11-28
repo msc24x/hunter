@@ -16,6 +16,8 @@ import { FormsModule } from '@angular/forms';
 import { InsightsComponent } from './pages/insights/insights.component';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MaterialsBrowserComponent } from './components/materials-browser/materials-browser.component';
+import { InsightsSummaryComponent } from './components/insights-summary/insights-summary.component';
+import { HostContestNavComponent } from './components/host-contest-nav/host-contest-nav.component';
 
 @NgModule({
     declarations: [
@@ -25,6 +27,8 @@ import { MaterialsBrowserComponent } from './components/materials-browser/materi
         CodeTesterComponent,
         InsightsComponent,
         MaterialsBrowserComponent,
+        InsightsSummaryComponent,
+        HostContestNavComponent,
     ],
     imports: [
         CommonModule,

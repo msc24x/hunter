@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { format } from 'src/app/utils/utils';
 import {
     apiEndpoints,
+    ContestInsights,
     LeaderboardData,
     QuestionProgress,
     result,
@@ -77,6 +78,19 @@ export class ScoresDataService {
             meta: { user_details: result; total: number };
             rows: result[];
         }>(endpoint, {
+            observe: 'response',
+            responseType: 'json',
+            withCredentials: true,
+        });
+    }
+
+    getInsights(params: { comp_id: number }) {
+        const endpoint = format(
+            apiEndpoints.insights,
+            params.comp_id.toString(),
+        );
+
+        return this.http.get<ContestInsights>(endpoint, {
             observe: 'response',
             responseType: 'json',
             withCredentials: true,

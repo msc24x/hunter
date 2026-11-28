@@ -1,0 +1,25 @@
+:host {
+    display: block;
+    max-width: 1440px;
+    margin: 0 auto 1rem;
+}
+
+.host-contest-tabs {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+
+    fa-icon {
+        margin-inline-end: 0.35rem;
+        opacity: 0.85;
+    }
+
+    .redirect-icon {
+        margin-inline: 0.3rem 0;
+        opacity: 0.65;
+    }
+}
+
+:host ::ng-deep .mat-mdc-tab-body-wrapper {
+    display: none;
+}

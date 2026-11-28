@@ -12,7 +12,6 @@ import {
     faCircleXmark,
     faCopy,
     faDownload,
-    faEye,
     faEyeSlash,
     faFileImport,
     faMinusCircle,
@@ -43,7 +42,6 @@ import {
     QuestionInfo,
     QuestionVerification,
     resCode,
-    ScoresMeta,
     UserInfo,
 } from 'src/environments/environment';
 
@@ -58,7 +56,6 @@ import plugins from 'suneditor/src/plugins';
 })
 export class EditorComponent implements OnInit, OnDestroy {
     shareIcon = faShareNodes;
-    viewIcon = faEye;
     writeIcon = faEyeSlash;
     checkIcon = faCircleCheck;
     crossIcon = faCircleXmark;
@@ -103,8 +100,6 @@ export class EditorComponent implements OnInit, OnDestroy {
     quality: any = {};
     elem: HTMLElement | null = null;
     suneditor: SunEditor | null = null;
-
-    scoreMeta: ScoresMeta = null;
 
     isAuthenticated: boolean = false;
     user = {} as UserInfo;
@@ -250,18 +245,26 @@ export class EditorComponent implements OnInit, OnDestroy {
 
         // Check changes every second
         setInterval(() => {
-            if (
-                JSON.stringify(this.questionSelectedInfo) ===
-                    JSON.stringify(this.questionSelectedBackup) ||
-                !this.questionSelected
-            ) {
-                // console.log('hi');
-                this.changesInterval.unsavedChanges = false;
-                return;
-            }
-
-            this.changesInterval.unsavedChanges = true;
+            this.changesInterval.unsavedChanges = this.hasUnsavedChanges();
         }, 1000);
+    }
+
+    hasUnsavedChanges() {
+        return (
+            this.questionSelected !== -1 &&
+            JSON.stringify(this.questionSelectedInfo) !==
+                JSON.stringify(this.questionSelectedBackup)
+        );
+    }
+
+    canDeactivate() {
+        if (!this.hasUnsavedChanges()) {
+            return true;
+        }
+
+        return window.confirm(
+            'You have unsaved changes in the selected question. Leave this page without saving?'
+        );
     }
 
     addObserver() {

@@ -13,7 +13,7 @@
 .page-section {
     width: 100%;
     display: flex;
-    max-width: 1450px;
+    max-width: 1440px;
     gap: 2rem;
     margin-inline: auto;
 
@@ -129,29 +129,6 @@
     transition: 100ms;
     gap: 0.4rem;
     margin-top: 1rem;
-}
-
-.insight-details {
-    border-radius: var(--r-md);
-    cursor: pointer;
-    background-color: papayawhip;
-    margin-top: 1rem;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.view-participation {
-    background: aliceblue !important;
-    color: #00427c !important;
-    border-color: #487094 !important;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    justify-content: flex-start;
-
-    cursor: pointer;
 }
 
 .no-question-selected {

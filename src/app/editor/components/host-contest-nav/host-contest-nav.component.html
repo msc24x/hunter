@@ -1,0 +1,73 @@
+<mat-tab-group
+    class="host-contest-tabs"
+    [selectedIndex]="selectedIndex"
+    (selectedTabChange)="onTabChange($event)"
+    [animationDuration]="0"
+    disableRipple
+    aria-label="Contest host sections"
+>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <fa-icon [icon]="editorIcon"></fa-icon>
+            Editor
+            <fa-icon
+                *ngIf="showsRedirectIcon('editor')"
+                class="redirect-icon"
+                [icon]="linkIcon"
+                size="2xs"
+            ></fa-icon>
+        </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <fa-icon [icon]="insightsIcon"></fa-icon>
+            Insights
+            <fa-icon
+                *ngIf="showsRedirectIcon('insights')"
+                class="redirect-icon"
+                [icon]="linkIcon"
+                size="2xs"
+            ></fa-icon>
+        </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <fa-icon [icon]="scoreboardIcon"></fa-icon>
+            Scoreboard
+            <fa-icon
+                *ngIf="showsRedirectIcon('scoreboard')"
+                class="redirect-icon"
+                [icon]="linkIcon"
+                size="2xs"
+            ></fa-icon>
+        </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <fa-icon [icon]="evaluationsIcon"></fa-icon>
+            Evaluations
+            <fa-icon
+                *ngIf="showsRedirectIcon('evaluations')"
+                class="redirect-icon"
+                [icon]="linkIcon"
+                size="2xs"
+            ></fa-icon>
+        </ng-template>
+    </mat-tab>
+
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <fa-icon [icon]="participationIcon"></fa-icon>
+            Participation
+            <fa-icon
+                *ngIf="showsRedirectIcon('participation')"
+                class="redirect-icon"
+                [icon]="linkIcon"
+                size="2xs"
+            ></fa-icon>
+        </ng-template>
+    </mat-tab>
+</mat-tab-group>
