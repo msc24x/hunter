@@ -214,7 +214,7 @@ async function resolveMeta(req: Request): Promise<PageMeta> {
             description: name
                 ? `Public profile of ${name} on Hunter.`
                 : GENERIC_DESCRIPTION,
-            canonicalPath: `/u/${m[1]}`,
+            noindex: true,
         };
     }
 
@@ -304,6 +304,9 @@ export function spaFallback(req: Request, res: Response) {
 
     resolveMeta(req)
         .then((meta) => {
+            if (meta.noindex) {
+                res.set('X-Robots-Tag', 'noindex, nofollow');
+            }
             res
                 .type('html')
                 .send(injectMeta(html, meta, requestPath(req)));
