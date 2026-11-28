@@ -25,7 +25,6 @@ import {
     faPaperclip,
     faHexagonNodesBolt,
 } from '@fortawesome/free-solid-svg-icons';
-import { error } from 'console';
 import katex from 'katex';
 import { BehaviorSubject } from 'rxjs';
 import { AuthService } from 'src/app/services/auth/auth.service';

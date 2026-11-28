@@ -10,7 +10,8 @@
         "start": "nodemon -L src/app.ts",
         "win-start-prod": "set ENV=prod&& ts-node src/app.ts",
         "shell": "ts-node src/scripts/shell.ts",
-        "check-types": "tsc --noemit"
+        "check-types": "tsc --noemit",
+        "test": "node --test"
     },
     "author": "Maninderpal Singh (msc24x@gmail.com)",
     "license": "ISC",

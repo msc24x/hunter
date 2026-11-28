@@ -16,7 +16,7 @@ const GENERIC_DESCRIPTION =
 const client = Container.get(DatabaseProvider).client();
 const mcache = new Cache();
 
-interface PageMeta {
+export interface PageMeta {
     title: string;
     description: string;
     canonicalPath?: string;
@@ -192,7 +192,7 @@ function requestPath(req: Request): string {
     return raw.replace(/\/+$/, '') || '/';
 }
 
-async function resolveMeta(req: Request): Promise<PageMeta> {
+export async function resolveMeta(req: Request): Promise<PageMeta> {
     const p = requestPath(req);
 
     const staticMeta = STATIC_PAGES[p];
@@ -235,7 +235,11 @@ async function resolveMeta(req: Request): Promise<PageMeta> {
     return NOINDEX;
 }
 
-function injectMeta(html: string, meta: PageMeta, reqPath: string): string {
+export function injectMeta(
+    html: string,
+    meta: PageMeta,
+    reqPath: string
+): string {
     let out = html;
 
     out = out.replace(/<link[^>]*rel="canonical"[^>]*>/gi, '');

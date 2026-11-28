@@ -49,7 +49,7 @@ export class CompetitionsListComponent implements OnInit {
     practice = '';
     qtype = '';
     orderBy: '' | 'asc' | 'desc' = 'desc';
-    debounceTimeout?: NodeJS.Timeout;
+    debounceTimeout?: ReturnType<typeof setTimeout>;
     timeLeftFlag = false;
 
     pages: Array<number> = [];
